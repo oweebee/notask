@@ -143,6 +143,8 @@ html.mode-gris #view-tasks .agenda-item.today::before { background: #2f7a3c !imp
 /* Boîtes de dialogue (édition, profil, outils, historique…) : hors de la
    chaîne ci-dessus (siblings de #screen-app), grisées en bloc. */
 html.mode-gris body > dialog { filter: grayscale(1); }
+/* 0.9176 : fond de page noir. */
+html.mode-gris body, html.mode-gris header.topbar { background: #000 !important; }
 /* 0.9175 : liseré blanc 1 px (outline intérieur, sans décalage de mise en page). */
 html.mode-gris .notes-grid > .note,
 html.mode-gris #labels-list .label-item:not(.active),
