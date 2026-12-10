@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9168';
+const APP_VERSION = '0.9169';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -4091,6 +4091,7 @@ function renderLabelsDrawer() {
     // la valeur.
     if (l.color && LABEL_COLOR_HEX[l.color]) {
       btn.style.background = hexToRgba(LABEL_COLOR_HEX[l.color], ATTENUATION_PASTILLE);
+      btn.style.setProperty('--cat-hex', LABEL_COLOR_HEX[l.color]); // mode gris : couleur du nom
     } else if (l.virtual) {
       // Entrée virtuelle sans couleur propre : fond transparent posé quand
       // même (voir l'historique de ce commentaire plus haut dans ce fichier
@@ -5090,6 +5091,8 @@ function renderNotes() {
     const el = document.createElement('article');
     el.className = 'note c-' + n.color + (n.pinned ? ' pinned' : '');
     el.dataset.id = n.id;
+    // Mode gris : titre à la couleur de la catégorie (0.9169).
+    { const ch = LABEL_COLOR_HEX[couleurParDefautDepuisLabels(n.label_ids)]; if (ch) el.style.setProperty('--cat-hex', ch); }
 
     /* Y a-t-il au moins une ligne à cocher ? `n.items` porte les lignes
        aussi bien d'une liste à cocher pure que d'une notask MIXTE (cases

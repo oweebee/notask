@@ -18,14 +18,20 @@
 
 /* En-tête : logo (cuillères) et titre "notask" restent en couleur ; le
    reste (pseudo, bouton bascule, Options, Outils) grisé directement. */
-html.mode-gris header.topbar > *:not(.logo):not(.brand):not(#btn-mode-gris) { filter: grayscale(1); }
+html.mode-gris header.topbar > *:not(.logo):not(.brand):not(#btn-mode-gris):not(#btn-profil):not(#btn-outils) { filter: grayscale(1); }
 
 /* Menu latéral : icônes SVG des entrées (Notasks, Prévues, Favoris,
    Archives, Corbeille) restent en couleur ; leur texte, les libellés et
    séparateurs sont grisés. .drawer et .drawer-notes-group eux-mêmes ne
    reçoivent JAMAIS le filter (ce sont des ancêtres des icônes protégées),
    seuls leurs autres enfants directs le reçoivent. */
-html.mode-gris .drawer > *:not(.drawer-notes-group) { filter: grayscale(1); }
+html.mode-gris .drawer > *:not(.drawer-notes-group):not(#labels-list) { filter: grayscale(1); }
+/* 0.9169 : catégories = fond gris, NOM à la couleur de la catégorie (--cat-hex posé par renderLabelsDrawer). */
+html.mode-gris #labels-list > *:not(.label-row),
+html.mode-gris #labels-list .label-row > *:not(.label-item),
+html.mode-gris #labels-list .label-item > *:not(.label) { filter: grayscale(1); }
+html.mode-gris #labels-list .label-item { background: rgba(255, 255, 255, .08) !important; }
+html.mode-gris #labels-list .label-item .label { color: var(--cat-hex, inherit); }
 html.mode-gris .drawer-item > *:not(svg) { filter: grayscale(1); }
 
 /* Reste de la coquille (fond du menu mobile) : grisé en bloc. La colonne
@@ -44,7 +50,9 @@ html.mode-gris .notes-grid > *:not(.note) { filter: grayscale(1); }
    le contenu textuel (.body — texte coloré, liens jaunes, etc.) ; le titre,
    les pièces jointes, la palette et les actions passent en gris. */
 html.mode-gris .note > *:not(.note-title-row):not(.body) { filter: grayscale(1); }
-html.mode-gris .note-title-row > *:not(.note-icon) { filter: grayscale(1); }
+html.mode-gris .note-title-row > *:not(.note-icon):not(h3) { filter: grayscale(1); }
+/* 0.9169 : titre de la carte à la couleur de sa catégorie (--cat-hex posé par renderNotes). */
+html.mode-gris .note-title-row > h3 { color: var(--cat-hex, inherit); }
 /* Fond coloré de la carte (posé par .c-XX directement sur .note) : copié
    sur ::before (background: inherit) plutôt que grisé sur .note lui-même
    — .note reste un ancêtre protégé de .note-icon. ::before, lui, n'a
@@ -102,8 +110,7 @@ html.mode-gris .note.c-olive::before {
    visible, comme le fond de la carte note. */
 html.mode-gris .agenda-col .agenda-empty,
 html.mode-gris #view-tasks .empty { filter: grayscale(1); }
-html.mode-gris .agenda-col .agenda-group > h2,
-html.mode-gris #view-tasks .agenda-group > h2 { filter: grayscale(1); }
+/* 0.9169 : titres de groupes (en retard, imminentes, à venir…) gardent leur couleur. */
 html.mode-gris .agenda-col .agenda-item,
 html.mode-gris #view-tasks .agenda-item { background: transparent !important; }
 html.mode-gris .agenda-col .agenda-item::before,
