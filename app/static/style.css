@@ -143,11 +143,11 @@ html.mode-gris #view-tasks .agenda-item.today::before { background: #2f7a3c !imp
 /* Boîtes de dialogue (édition, profil, outils, historique…) : hors de la
    chaîne ci-dessus (siblings de #screen-app), grisées en bloc. */
 html.mode-gris body > dialog { filter: grayscale(1); }
-/* 0.9174 : liseré blanc 2 px (outline intérieur, sans décalage de mise en page). */
+/* 0.9175 : liseré blanc 1 px (outline intérieur, sans décalage de mise en page). */
 html.mode-gris .notes-grid > .note,
 html.mode-gris #labels-list .label-item:not(.active),
 html.mode-gris .agenda-col .agenda-item,
-html.mode-gris header.topbar button { outline: 2px solid #fff; outline-offset: -2px; }
+html.mode-gris header.topbar button { outline: 1px solid #fff; outline-offset: -1px; }
 
 :root {
   /* Facteur du zoom d'affichage (Options › Affichage, voir appliquerZoom) :
