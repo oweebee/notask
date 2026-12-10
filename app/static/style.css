@@ -149,7 +149,7 @@ html.mode-gris body, html.mode-gris header.topbar { background: #000 !important;
 html.mode-gris .notes-grid > .note,
 html.mode-gris #labels-list .label-item:not(.active),
 html.mode-gris .agenda-col .agenda-item,
-html.mode-gris header.topbar button { outline: 1px solid #fff; outline-offset: -1px; }
+html.mode-gris header.topbar button { outline: .5px solid #fff; outline-offset: -.5px; }
 
 :root {
   /* Facteur du zoom d'affichage (Options › Affichage, voir appliquerZoom) :
