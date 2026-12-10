@@ -31,7 +31,7 @@ html.mode-gris #labels-list > *:not(.label-row),
 html.mode-gris #labels-list .label-row > *:not(.label-item),
 html.mode-gris #labels-list .label-item > *:not(.label) { filter: grayscale(1); }
 html.mode-gris #labels-list .label-item { background: rgba(255, 255, 255, .08) !important; }
-html.mode-gris #labels-list .label-item .label { color: var(--cat-hex, inherit); font-weight: 700; -webkit-text-stroke: 2px rgba(0, 0, 0, .5); paint-order: stroke fill; }
+html.mode-gris #labels-list .label-item .label { color: var(--cat-hex, inherit); font-weight: 700; -webkit-text-stroke: 2px rgba(0, 0, 0, .75); paint-order: stroke fill; }
 html.mode-gris .drawer-item:not(.label-item) > *:not(svg) { filter: grayscale(1); }
 
 /* Reste de la coquille (fond du menu mobile) : grisé en bloc. La colonne
@@ -52,7 +52,7 @@ html.mode-gris .notes-grid > *:not(.note) { filter: grayscale(1); }
 html.mode-gris .note > *:not(.note-title-row):not(.body) { filter: grayscale(1); }
 html.mode-gris .note-title-row > *:not(.note-icon):not(h3) { filter: grayscale(1); }
 /* 0.9169 : titre de la carte à la couleur de sa catégorie (--cat-hex posé par renderNotes). */
-html.mode-gris .note-title-row > h3 { color: var(--cat-hex, inherit); -webkit-text-stroke: 2px rgba(0, 0, 0, .5); paint-order: stroke fill; }
+html.mode-gris .note-title-row > h3 { color: var(--cat-hex, inherit); -webkit-text-stroke: 2px rgba(0, 0, 0, .75); paint-order: stroke fill; }
 /* Fond coloré de la carte (posé par .c-XX directement sur .note) : copié
    sur ::before (background: inherit) plutôt que grisé sur .note lui-même
    — .note reste un ancêtre protégé de .note-icon. ::before, lui, n'a
