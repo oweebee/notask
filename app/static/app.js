@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9188';
+const APP_VERSION = '0.9189';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -7103,7 +7103,8 @@ function initRaccourcisEcheance(btn, appliquer) {
   btn.parentNode.insertBefore(wrap, btn);
   wrap.appendChild(btn);
   const boite = document.createElement('span');
-  boite.className = 'due-quick';
+  // Lignes à cocher : billes À GAUCHE du calendrier (au-dessus, elles sortaient de la carte → coupées).
+  boite.className = 'due-quick' + (btn.classList.contains('note-ligne-cal') ? ' due-quick-gauche' : '');
   for (const [jours, txt, titre] of [[0, 'Auj', "Aujourd'hui"], [1, 'Dem', 'Demain'], [7, '+7j', 'Dans une semaine']]) {
     const b = document.createElement('button');
     b.type = 'button';
