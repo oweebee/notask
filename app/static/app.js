@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9182';
+const APP_VERSION = '0.9184';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -6886,6 +6886,55 @@ $('#dns-due-btn').addEventListener('click', () => {
     renderNoteDueBtnSimple();
   }, $('#dns-due-end').value || null, $('#dns-all-day').value === '1', $('#dns-recur').value || null);
 });
+
+/* 0.9183 : survol prolongé du bouton « Régler l'échéance » → 3 billes au-dessus
+   (même mécanique qu'initSousMenuArchive) : aujourd'hui / demain / dans 7 jours,
+   en journée complète. Fin effacée, répétition conservée. */
+function initRaccourcisEcheance(btnSel, prefixe, rendu, avant) {
+  const btn = $(btnSel);
+  if (!btn) return;
+  const wrap = document.createElement('span');
+  wrap.className = 'due-quick-wrap';
+  btn.parentNode.insertBefore(wrap, btn);
+  wrap.appendChild(btn);
+  const boite = document.createElement('span');
+  boite.className = 'due-quick';
+  for (const [jours, txt, titre] of [[0, 'Auj', "Aujourd'hui"], [1, 'Dem', 'Demain'], [7, '+7j', 'Dans une semaine']]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = txt;
+    b.title = titre + ' (journée complète)';
+    b.setAttribute('aria-label', b.title);
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (avant) avant();
+      const d = new Date();
+      d.setDate(d.getDate() + jours);
+      const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      $(prefixe + '-due').value = dateOnlyToIso(ymd);
+      $(prefixe + '-due-end').value = '';
+      $(prefixe + '-all-day').value = '1';
+      rendu();
+      wrap.classList.remove('sous-menu-ouvert');
+    });
+    boite.appendChild(b);
+  }
+  wrap.appendChild(boite);
+  let tOuv = null;
+  let tFer = null;
+  wrap.addEventListener('mouseenter', () => {
+    clearTimeout(tFer);
+    tOuv = setTimeout(() => wrap.classList.add('sous-menu-ouvert'), 350);
+  });
+  wrap.addEventListener('mouseleave', () => {
+    clearTimeout(tOuv);
+    tFer = setTimeout(() => wrap.classList.remove('sous-menu-ouvert'), 220);
+  });
+}
+initRaccourcisEcheance('#nc-due-btn', '#nc', renderNcDueBtn, composerExpand);
+initRaccourcisEcheance('#dns-due-btn', '#dns', renderNoteDueBtnSimple);
 
 /* Chips de libellés dans la boîte d'édition simple (seule restante — voir
    plus haut, l'ancienne boîte "Modifier" complète a été retirée). Même
