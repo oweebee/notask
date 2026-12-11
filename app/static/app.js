@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9187';
+const APP_VERSION = '0.9188';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -9642,21 +9642,14 @@ function majLigneAttente(zone, blocActif) {
     // garde, même si ce n'est pas celle sous les doigts de l'utilisateur —
     // sans cette garde, écrire dans la case du bas ferait disparaître celle
     // du haut d'un AUTRE bloc de la même zone, et réciproquement.
-    const estPremiere = !voisineDuBloc(b, 'previousSibling');
-    const estDerniere = !voisineDuBloc(b, 'nextSibling');
-    if (estPremiere || estDerniere) return;
+    // 0.9188 : seule la case vide du BAS est permanente (plus de case vide en haut).
+    if (!voisineDuBloc(b, 'nextSibling')) return;
     b.remove();
   });
   if (blocActif && !caseEstVide(blocActif)) {
     const suivant = blocActif.nextElementSibling;
     if (!suivant || !suivant.classList.contains('note-ligne')) {  // dernière du bloc
       blocActif.parentNode.insertBefore(creerBlocLigne(), blocActif.nextSibling);
-    }
-    // Symétrique, pour le haut : blocActif vient d'être rempli et n'avait
-    // personne avant lui dans son bloc — on lui en redonne une, vide, pour
-    // ne jamais perdre la possibilité d'ajouter « par en haut ».
-    if (!voisineDuBloc(blocActif, 'previousSibling')) {
-      blocActif.parentNode.insertBefore(creerBlocLigne(), blocActif);
     }
   }
   peindreTousLesBlocs(zone);
