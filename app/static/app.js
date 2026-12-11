@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9184';
+const APP_VERSION = '0.9187';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -6159,6 +6159,211 @@ brancherBarreFormat('#nc-fmt-group', '#nc-content', '#nc-text-colors', '#nc-colo
    index.html comme dans quick.html, seule leur visibilité change. */
 activerClicDansLeVide($('#nc-content'));
 activerClicDansLeVide($('#dns-content'));
+protegerBlocsCode($('#nc-content'));
+protegerBlocsCode($('#dns-content'));
+
+/* 0.9185 : Retour arrière en début de ligne juste après un bloc de code
+   (ou Suppr en fin de bloc) : Chrome FUSIONNAIT le texte suivant DANS le
+   <pre> (constaté Playwright). On intercepte : bloc vide → supprimé ; bloc
+   non vide → curseur en fin de code, rien n'est fusionné. */
+function protegerBlocsCode(zone) {
+  if (!zone) return;
+  /* 0.9187 — passe « traitement de texte » (banc Playwright, frappe réelle) :
+     Chrome fusionne le texte voisin DANS un bloc (code / archive) au Retour
+     arrière / Suppr, et ne permet pas de SORTIR d'un bloc ou d'un effet en
+     ligne placé en fin de texte. Tout est géré ici, à la main. */
+  const BLOC = 'pre.note-code-block, .note-archive-block';
+  const EN_LIGNE = 'code.note-code-inline, .note-archive-inline, a.note-url, strong, b, em, i, u, span[style*="color"]';
+  const estBloc = (n) => n && n.nodeType === Node.ELEMENT_NODE && n.parentNode === zone && n.matches(BLOC);
+  const textesDe = (el) => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: (t) => (t.parentElement.closest('[contenteditable="false"], .code-copy-btn') && t.parentElement !== el
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const r = [];
+    for (let t = w.nextNode(); t; t = w.nextNode()) r.push(t);
+    return r;
+  };
+  const texteBloc = (b) => textesDe(b).map((t) => t.data).join('').replace(/[​\s]/g, '');
+  const poser = (noeud, off) => {
+    const r = document.createRange();
+    r.setStart(noeud, off);
+    r.collapse(true);
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+  };
+  const finBloc = (b) => {
+    const ts = textesDe(b.tagName === 'PRE' ? (b.querySelector('code') || b) : b);
+    if (ts.length) { const t = ts[ts.length - 1]; poser(t, t.length); return; }
+    const t = document.createTextNode('​');
+    (b.querySelector('code') || b).prepend(t);
+    poser(t, 1);
+  };
+  // Après `el` : texte vide derrière (fin de zone ou saut de ligne) ?
+  const rienApres = (el) => {
+    for (let n = el.nextSibling; n; n = n.nextSibling) {
+      if (n.nodeType === Node.TEXT_NODE) {
+        const d = n.data.replace(/​/g, '');
+        if (d === '') continue;
+        return d[0] === '\n';
+      }
+      if (n.nodeType === Node.ELEMENT_NODE && n.getAttribute('contenteditable') === 'false') continue;
+      return n.nodeType === Node.ELEMENT_NODE && n.matches(BLOC + ', .note-ligne, .note-audio, br');
+    }
+    return true;
+  };
+  // Sortie d'un élément : zwsp juste après, curseur derrière.
+  const sortirApres = (el, sautSiSuite) => {
+    const suite = el.nextSibling;
+    if (sautSiSuite && suite && suite.nodeType === Node.TEXT_NODE && suite.data.replace(/​/g, '') !== '') {
+      suite.insertData(0, suite.data.replace(/^\u200b+/, '')[0] === '\n' ? '\u200b' : '\u200b\n');
+      poser(suite, 1);
+      return;
+    }
+    const t = document.createTextNode('​');
+    el.after(t);
+    poser(t, 1);
+  };
+  const blocContenant = (n) => {
+    const el = n.nodeType === Node.TEXT_NODE ? n.parentElement : n;
+    const b = el && el.closest ? el.closest(BLOC) : null;
+    return b && b.parentNode === zone ? b : null;
+  };
+  // Texte du bloc APRÈS le curseur (zwsp ignorés).
+  const resteDansBloc = (b, r) => {
+    const fin = document.createRange();
+    fin.selectNodeContents(b.tagName === 'PRE' ? (b.querySelector('code') || b) : b);
+    fin.setStart(r.startContainer, r.startOffset);
+    return fin.toString().replace(/​/g, '');
+  };
+
+  zone.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const sel = getSelection();
+    if (!sel.rangeCount || !sel.isCollapsed) return;
+    const r = sel.getRangeAt(0);
+    const c = r.startContainer;
+    const o = r.startOffset;
+    const dansBloc = blocContenant(c);
+
+    if (e.key === 'Backspace') {
+      if (dansBloc) {
+        // Bloc devenu vide : Retour arrière le retire.
+        if (!texteBloc(dansBloc)) {
+          e.preventDefault();
+          const avant = dansBloc.previousSibling;
+          const t = document.createTextNode('');
+          dansBloc.replaceWith(t);
+          if (avant && avant.nodeType === Node.TEXT_NODE) poser(avant, avant.length); else poser(t, 0);
+        }
+        return;
+      }
+      let avant = null;
+      let devant = '';
+      if (c.nodeType === Node.TEXT_NODE && c.parentNode === zone) { avant = c.previousSibling; devant = c.data.slice(0, o).replace(/​/g, ''); }
+      else if (c === zone && o > 0) avant = zone.childNodes[o - 1];
+      if (!estBloc(avant)) return;
+      if (devant === '') {
+        e.preventDefault();
+        if (!texteBloc(avant)) avant.remove(); else finBloc(avant);
+      } else if (/^\n+$/.test(devant) && c.nodeType === Node.TEXT_NODE) {
+        // Saut de ligne juste sous un bloc : supprimé À LA MAIN (sinon Chrome
+        // fusionne la ligne suivante dans le bloc).
+        e.preventDefault();
+        let k = o;
+        while (k > 0 && c.data[k - 1] === '​') k--;
+        c.deleteData(k - 1, o - k + 1);
+        poser(c, k - 1);
+      }
+      return;
+    }
+
+    if (e.key === 'Delete') {
+      if (dansBloc) {
+        if (resteDansBloc(dansBloc, r) !== '') return;
+        e.preventDefault();
+        if (!texteBloc(dansBloc)) dansBloc.remove();
+        return;
+      }
+      if (!(c.nodeType === Node.TEXT_NODE && c.parentNode === zone) && c !== zone) return;
+      const apres = c === zone ? zone.childNodes[o] : c.nextSibling;
+      const derriere = c === zone ? '' : c.data.slice(o).replace(/​/g, '');
+      if (!estBloc(apres)) return;
+      if (derriere === '') {
+        e.preventDefault();
+        if (!texteBloc(apres)) apres.remove();
+      } else if (/^\n+$/.test(derriere)) {
+        e.preventDefault();
+        const i = c.data.indexOf('\n', o);
+        c.deleteData(i, 1);
+        poser(c, o);
+      }
+      return;
+    }
+
+    // Sortir d'un bloc de code / archive placé en fin de texte.
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && dansBloc) {
+      if (resteDansBloc(dansBloc, r) !== '') return;
+      const suite = dansBloc.nextSibling;
+      const suiteVide = !suite || (suite.nodeType === Node.TEXT_NODE && suite.data.replace(/[​]/g, '') === '' && !suite.nextSibling);
+      if (!suiteVide) return;
+      e.preventDefault();
+      sortirApres(dansBloc, false);
+      return;
+    }
+
+    // Entrée dans un bloc de code : saut de ligne en TEXTE (Chrome y posait des
+    // <br>) ; sur une ligne VIDE en fin de bloc, Entrée fait sortir du bloc.
+    if (e.key === 'Enter' && !e.shiftKey && dansBloc && dansBloc.tagName === 'PRE') {
+      e.preventDefault();
+      const code = dansBloc.querySelector('code') || dansBloc;
+      let t = c;
+      let k = o;
+      if (t.nodeType !== Node.TEXT_NODE) {
+        t = document.createTextNode('');
+        const ref = c.childNodes[o] || null;
+        c.insertBefore(t, ref);
+        k = 0;
+      }
+      const reste = resteDansBloc(dansBloc, r);
+      const tout = textesDe(code).map((x) => x.data).join('').replace(/\u200b/g, '');
+      if (reste === '' && tout.endsWith('\n')) {
+        const ts = textesDe(code);
+        for (let i = ts.length - 1; i >= 0; i--) {
+          const d = ts[i].data.replace(/\u200b+$/, '');
+          if (d.endsWith('\n')) { ts[i].data = d.slice(0, -1); break; }
+          ts[i].data = d;
+        }
+        sortirApres(dansBloc, true);
+        return;
+      }
+      t.insertData(k, reste === '' ? '\n\u200b' : '\n');
+      poser(t, k + 1);
+      return;
+    }
+
+    // Tab dans un bloc de code : tabulation, pas de changement de focus.
+    if (e.key === 'Tab' && !e.shiftKey && dansBloc && dansBloc.tagName === 'PRE') {
+      e.preventDefault();
+      document.execCommand('insertText', false, '\t');
+      return;
+    }
+
+    // Sortir d'un effet EN LIGNE (code, couleur, gras, lien, archive…) quand
+    // rien ne le suit sur la ligne : → place le curseur juste après.
+    if (e.key === 'ArrowRight' && c.nodeType === Node.TEXT_NODE && o === c.data.replace(/​+$/, '').length) {
+      let haut = null;
+      for (let n = c; n && n.parentNode && n !== zone && n.parentNode !== zone; n = n.parentNode) {
+        if (!rienApres(n)) return;
+        if (n.parentNode.matches && n.parentNode.matches(EN_LIGNE)) haut = n.parentNode;
+      }
+      if (!haut || !rienApres(haut)) return;
+      e.preventDefault();
+      sortirApres(haut, false);
+    }
+  });
+}
 /* Interstice entre #dns-content et les labels (voir activerClicEntreChamps) :
    uniquement en édition simple, seule zone où le bug a été constaté. */
 activerClicEntreChamps($('#dlg-note-simple .dns-card'), $('#dns-content'));
@@ -6890,8 +7095,8 @@ $('#dns-due-btn').addEventListener('click', () => {
 /* 0.9183 : survol prolongé du bouton « Régler l'échéance » → 3 billes au-dessus
    (même mécanique qu'initSousMenuArchive) : aujourd'hui / demain / dans 7 jours,
    en journée complète. Fin effacée, répétition conservée. */
-function initRaccourcisEcheance(btnSel, prefixe, rendu, avant) {
-  const btn = $(btnSel);
+function initRaccourcisEcheance(btn, appliquer) {
+  if (typeof btn === 'string') btn = $(btn);
   if (!btn) return;
   const wrap = document.createElement('span');
   wrap.className = 'due-quick-wrap';
@@ -6909,14 +7114,10 @@ function initRaccourcisEcheance(btnSel, prefixe, rendu, avant) {
     b.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (avant) avant();
       const d = new Date();
       d.setDate(d.getDate() + jours);
       const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      $(prefixe + '-due').value = dateOnlyToIso(ymd);
-      $(prefixe + '-due-end').value = '';
-      $(prefixe + '-all-day').value = '1';
-      rendu();
+      appliquer(dateOnlyToIso(ymd));
       wrap.classList.remove('sous-menu-ouvert');
     });
     boite.appendChild(b);
@@ -6933,8 +7134,18 @@ function initRaccourcisEcheance(btnSel, prefixe, rendu, avant) {
     tFer = setTimeout(() => wrap.classList.remove('sous-menu-ouvert'), 220);
   });
 }
-initRaccourcisEcheance('#nc-due-btn', '#nc', renderNcDueBtn, composerExpand);
-initRaccourcisEcheance('#dns-due-btn', '#dns', renderNoteDueBtnSimple);
+/* Échéance journée complète posée par un raccourci : fin effacée, répétition gardée. */
+function raccourciEcheanceChamps(prefixe, rendu, avant) {
+  return (iso) => {
+    if (avant) avant();
+    $(prefixe + '-due').value = iso;
+    $(prefixe + '-due-end').value = '';
+    $(prefixe + '-all-day').value = '1';
+    rendu();
+  };
+}
+initRaccourcisEcheance('#nc-due-btn', raccourciEcheanceChamps('#nc', renderNcDueBtn, composerExpand));
+initRaccourcisEcheance('#dns-due-btn', raccourciEcheanceChamps('#dns', renderNoteDueBtnSimple));
 
 /* Chips de libellés dans la boîte d'édition simple (seule restante — voir
    plus haut, l'ancienne boîte "Modifier" complète a été retirée). Même
@@ -8657,7 +8868,7 @@ function richToText(root) {
         // l'ouverture, voir renderFormatted), pas une propriété du texte.
         // L'écrire ici ferait varier le contenu enregistré au gré des
         // dépliages, sans que rien du texte n'ait changé.
-        if (node.classList.contains('note-archive-zone')) return `[arch]${inner()}[/arch]`;
+        if (node.classList.contains('note-archive-zone')) { const t = inner(); return t.replace(/[\u200b\s]/g, '') ? `[arch]${t}[/arch]` : ''; } // vide → disparaît (0.9186)
         const hex = cssColorToHex(node.style.color);
         const t = inner();
         return hex && t ? `[c:${hex}]${t}[/c]` : t;
@@ -8668,7 +8879,8 @@ function richToText(root) {
       // dessous.
       case 'a': {
         const href = node.getAttribute('href');
-        return href ? `[url:${href}]${inner()}[/url]` : inner();
+        const t = inner();
+        return href && t.replace(/[\u200b\s]/g, '') ? `[url:${href}]${t}[/url]` : t;
       }
       // Éléments d'interface injectés dans le rendu (pastille de copie des
       // blocs de code et des liens) : ils ne font pas partie du texte de la
@@ -8684,7 +8896,7 @@ function richToText(root) {
         // l'ouverture, voir renderFormatted), pas une propriété du texte.
         // L'écrire ici ferait varier le contenu enregistré au gré des
         // dépliages, sans que rien du texte n'ait changé.
-        if (node.classList.contains('note-archive-zone')) return `[arch]${inner()}[/arch]`;
+        if (node.classList.contains('note-archive-zone')) { const t = inner(); return t.replace(/[\u200b\s]/g, '') ? `[arch]${t}[/arch]` : ''; } // vide → disparaît (0.9186)
         // Lecteur de note vocale : on ne conserve que le marqueur, jamais
         // le squelette HTML ni les octets audio (cf. le cas 'img'). Le
         // retour avant/après évite que le bloc se colle au texte voisin
@@ -9497,6 +9709,8 @@ function brancherLigneEditable(bloc) {
         majEcheanceLigne(bloc, iso, finIso, allDay, recur);
       }, bloc.dataset.dueEnd || null, bloc.dataset.allDay === '1', bloc.dataset.recur || null);
     });
+    // 0.9186 : mêmes raccourcis (Auj / Dem / +7j) que le bouton d'échéance de la notask.
+    initRaccourcisEcheance(cal, (iso) => majEcheanceLigne(bloc, iso, null, true, bloc.dataset.recur || null));
   }
 
   /* Deux moments font apparaître la case en attente, et c'est la MÊME règle
