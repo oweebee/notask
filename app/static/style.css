@@ -1635,6 +1635,16 @@ body:not(.quick-capture) .note-composer.nc-replie { display: none; }
 #nc-launcher::placeholder { color: #16151a; font-weight: 500; }
 #nc-launcher:focus { outline: none; }
 .nc-toolbar-block { padding: .625rem 1rem; }
+/* 0.9184 : composeur déplié = texte + barre d'outils dans UN SEUL bloc (page principale). */
+.note-composer:has(> .nc-toolbar-block:not([hidden])) {
+  gap: 0; border-radius: var(--shape-md); box-shadow: var(--elev-1);
+}
+.note-composer:has(> .nc-toolbar-block:not([hidden])) > .nc-card {
+  border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: none;
+}
+.note-composer:has(> .nc-toolbar-block:not([hidden])) > .nc-toolbar-block {
+  border-top-left-radius: 0; border-top-right-radius: 0; box-shadow: none;
+}
 .composer-head { display: flex; align-items: center; gap: .625rem; }
 .composer-head .title-in { flex: 1; }
 
@@ -3328,6 +3338,30 @@ dialog::backdrop { background: rgba(0,0,0,.5); }
   animation: fmt-archive-gelatine .52s cubic-bezier(.3, .9, .4, 1);
 }
 .fmt-archive-all:hover { background: var(--md-surface-5, rgba(255,255,255,.16)); color: var(--md-on-surface); }
+/* 0.9183 : `.fmt-toolbar button` (fond rgba .14) l'emportait → bille transparente. Fond opaque. */
+.fmt-toolbar .fmt-archive-all { background: var(--md-surface-4); }
+.fmt-toolbar .fmt-archive-all:hover { background: var(--md-surface-5); }
+/* 0.9183 : raccourcis d'échéance (initRaccourcisEcheance) — 3 billes côte à côte au-dessus. */
+.due-quick-wrap { position: relative; display: inline-flex; }
+.due-quick {
+  position: absolute; left: 50%; bottom: 100%; margin-bottom: .375rem; z-index: 5;
+  display: flex; gap: .375rem;
+  transform: translate(-50%, 8px) scale(.4); transform-origin: 50% 100%;
+  opacity: 0; visibility: hidden;
+  transition: transform .2s ease-in, opacity .16s ease, visibility .2s;
+}
+.due-quick-wrap.sous-menu-ouvert .due-quick {
+  transform: translate(-50%, 0) scale(1); opacity: 1; visibility: visible;
+  animation: fmt-archive-gelatine .52s cubic-bezier(.3, .9, .4, 1);
+}
+.due-quick-wrap .due-quick button {
+  width: 32px; height: 32px; padding: 0; flex: none;
+  display: grid; place-items: center;
+  background: var(--md-surface-4); color: var(--md-on-surface);
+  border: none; border-radius: 50%; box-shadow: var(--elev-2);
+  font-family: inherit; font-size: .6875rem; font-weight: 500; line-height: 1; cursor: pointer;
+}
+.due-quick-wrap .due-quick button:hover { background: var(--md-surface-5); }
 .fmt-archive-all svg { width: 17px; height: 17px; display: block; }
 /* Sens inverse quand l'action proposée est de tout rouvrir. */
 .fmt-archive-all.is-expand svg { transform: rotate(180deg); }
