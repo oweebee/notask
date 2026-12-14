@@ -5366,7 +5366,9 @@ body.quick-capture #nc-content { flex: 1; min-height: 30vh; }
    PowerShell (PSReadLine par défaut, palette Windows Terminal « Campbell »). */
 pre.note-code-block code.hljs { background: none; padding: 0; }
 /* 0.9192 : bloc coloré = fond de la console PowerShell (lisibilité des couleurs sur toute carte). */
-pre.note-code-block:has(> code.hljs) { background: #012456; color: #cccccc; }
+/* 0.9193 : PowerShell = fond bleu console PS ; tout le reste (cmd, bash…) = noir console cmd. */
+pre.note-code-block:has(> code.hljs) { background: #0c0c0c; color: #cccccc; }
+pre.note-code-block[data-langue="powershell"]:has(> code.hljs) { background: #012456; }
 .hljs-built_in, .hljs-title, .hljs-title.function_, .hljs-selector-tag, .hljs-selector-id,
 .hljs-selector-class, .hljs-section { color: #f9f1a5; }            /* Command : jaune vif */
 .hljs-keyword, .hljs-variable, .hljs-template-variable, .hljs-name,
@@ -5378,3 +5380,24 @@ pre.note-code-block:has(> code.hljs) { background: #012456; color: #cccccc; }
 .hljs-params, .hljs-operator, .hljs-punctuation, .hljs-meta { color: #a0a0a0; } /* Parameter/Operator : gris */
 .hljs-attr, .hljs-attribute, .hljs-symbol, .hljs-property { color: #61d6d6; }
 .hljs-deletion { color: #e74856; }
+
+/* 0.9194 : étiquette du langage détecté, en tête du bloc (pseudo-élément : jamais dans le texte). */
+pre.note-code-block[data-langue-nom]::before {
+  content: attr(data-langue-nom);
+  float: left;
+  margin: -.125rem 0 .375rem;
+  padding: .05rem .5rem;
+  border-radius: var(--shape-full, 999px);
+  font: 600 .625rem/1.5 Roboto, system-ui, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #cccccc;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .18);
+  user-select: none;
+  pointer-events: none;
+}
+pre.note-code-block[data-langue="powershell"]::before { color: #f9f1a5; border-color: rgba(249, 241, 165, .35); }
+pre.note-code-block[data-langue="dos"]::before { color: #f2f2f2; }
+/* Étiquette et pastille de copie sur la même ligne ; le code commence dessous. */
+pre.note-code-block[data-langue-nom] > code { display: block; clear: both; }

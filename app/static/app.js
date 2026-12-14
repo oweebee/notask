@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9192';
+const APP_VERSION = '0.9194';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -9351,6 +9351,14 @@ function texteCodeSansBouton(node) {
 const LANGUES_CODE = ['powershell', 'dos', 'bash', 'shell', 'python', 'javascript', 'typescript',
   'json', 'xml', 'css', 'scss', 'sql', 'csharp', 'vbnet', 'yaml', 'ini', 'dockerfile', 'nginx',
   'apache', 'php', 'java', 'go', 'rust', 'cpp', 'c', 'markdown', 'diff', 'lua', 'ruby', 'kotlin'];
+// 0.9194 : nom affiché du langage détecté (étiquette au-dessus du code, CSS ::before).
+const NOMS_LANGUES_CODE = {
+  powershell: 'PowerShell', dos: 'CMD', bash: 'Bash', shell: 'Shell', python: 'Python',
+  javascript: 'JavaScript', typescript: 'TypeScript', json: 'JSON', xml: 'HTML / XML', css: 'CSS',
+  scss: 'SCSS', sql: 'SQL', csharp: 'C#', vbnet: 'VB.NET', yaml: 'YAML', ini: 'INI', dockerfile: 'Dockerfile',
+  nginx: 'Nginx', apache: 'Apache', php: 'PHP', java: 'Java', go: 'Go', rust: 'Rust', cpp: 'C++', c: 'C',
+  markdown: 'Markdown', diff: 'Diff', lua: 'Lua', ruby: 'Ruby', kotlin: 'Kotlin',
+};
 function colorerBlocsCode(root) {
   if (!root || typeof hljs === 'undefined') return;
   root.querySelectorAll('pre.note-code-block > code').forEach((code) => {
@@ -9363,7 +9371,12 @@ function colorerBlocsCode(root) {
       // Détection trop incertaine, ou indices PowerShell nets ($env:, Verbe-Nom, .exe) :
       // PowerShell par défaut (0.9192).
       const indicesPs = /\$env:|\b[A-Z][a-z]+-[A-Z][A-Za-z]+\b|\.exe\b|\bWrite-Host\b/.test(texte);
-      if (!res || !res.language || res.relevance < 3 || (indicesPs && !/^(powershell|dos|json|xml)$/.test(res.language))) {
+      // Indices cmd : %VAR%, @echo off, commutateurs /x, goto/set.
+      const indicesCmd = !indicesPs && /%\w+%|@echo\s+off|(^|\s)\/[a-z?]{1,3}\b|^\s*(set|goto|call|rem)\s/im.test(texte);
+      if (indicesCmd && (!res || res.relevance < 5 || res.language !== 'bash')) {
+        res = hljs.highlight(texte, { language: 'dos', ignoreIllegals: true });
+        res.language = 'dos';
+      } else if (!res || !res.language || res.relevance < 3 || (indicesPs && !/^(powershell|dos|json|xml)$/.test(res.language))) {
         res = hljs.highlight(texte, { language: 'powershell', ignoreIllegals: true });
         res.language = 'powershell';
       }
@@ -9373,6 +9386,7 @@ function colorerBlocsCode(root) {
     code.classList.add('hljs');
     code.dataset.colore = '1';
     code.closest('pre').dataset.langue = res.language;
+    code.closest('pre').dataset.langueNom = NOMS_LANGUES_CODE[res.language] || res.language;
   });
 }
 
