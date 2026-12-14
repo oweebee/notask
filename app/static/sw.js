@@ -9,12 +9,13 @@
    premier, sinon un redéploiement resterait invisible tant que le cache
    n'expire pas — même philosophie que le Cache-Control: no-cache déjà posé
    côté serveur sur tout le reste (voir main.py). */
-const CACHE_NAME = 'notask-shell-v165';
+const CACHE_NAME = 'notask-shell-v166';
 const SHELL_FILES = [
   '/',
   '/quick',
   '/static/style.css',
   '/static/app.js',
+  '/static/vendor/highlight.min.js',
   '/static/favicon.svg',
   '/static/manifest.json',
   '/static/quick-manifest.json',

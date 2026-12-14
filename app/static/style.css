@@ -5356,3 +5356,18 @@ body.quick-capture #nc-content { flex: 1; min-height: 30vh; }
 /* 0.9166 — Jour en cours : voile jaune notask discret. */
 .cal-grid .cal-day.today { background: color-mix(in srgb, var(--spoon-jaune) 10%, var(--md-surface-3)); border-color: rgba(var(--spoon-jaune-rgb), .35); }
 .cal-grid .cal-day.today:hover { background: color-mix(in srgb, var(--spoon-jaune) 14%, var(--md-surface-4)); }
+
+/* 0.9190 : coloration syntaxique (colorerBlocsCode) — couleurs de la console
+   PowerShell (PSReadLine par défaut, palette Windows Terminal « Campbell »). */
+pre.note-code-block code.hljs { background: none; padding: 0; }
+.hljs-built_in, .hljs-title, .hljs-title.function_, .hljs-selector-tag, .hljs-selector-id,
+.hljs-selector-class, .hljs-section { color: #f9f1a5; }            /* Command : jaune vif */
+.hljs-keyword, .hljs-variable, .hljs-template-variable, .hljs-name,
+.hljs-tag, .hljs-addition { color: #16c60c; }                          /* Keyword / Variable : vert vif */
+.hljs-string, .hljs-regexp, .hljs-link { color: #3a96dd; }             /* String : cyan */
+.hljs-comment, .hljs-quote { color: #13a10e; font-style: italic; }   /* Comment : vert */
+.hljs-number, .hljs-literal { color: #f2f2f2; }                        /* Number : blanc vif */
+.hljs-type, .hljs-title.class_, .hljs-class { color: #cccccc; }        /* Type : blanc */
+.hljs-params, .hljs-operator, .hljs-punctuation, .hljs-meta { color: #a0a0a0; } /* Parameter/Operator : gris */
+.hljs-attr, .hljs-attribute, .hljs-symbol, .hljs-property { color: #61d6d6; }
+.hljs-deletion { color: #e74856; }

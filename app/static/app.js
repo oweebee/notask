@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9189';
+const APP_VERSION = '0.9190';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -9343,8 +9343,33 @@ function texteCodeSansBouton(node) {
   return (clone.textContent || '').replace(/​/g, '');
 }
 
+/* 0.9190 : coloration syntaxique des blocs de code (highlight.js vendorisé,
+   /static/vendor/highlight.min.js). Langage DÉTECTÉ automatiquement parmi
+   LANGUES_CODE ; sous le seuil de confiance, le bloc reste en texte brut.
+   Ne touche QUE le rendu : texteCodeSansBouton lit textContent, le texte
+   enregistré est inchangé. Couleurs = console PowerShell (voir style.css). */
+const LANGUES_CODE = ['powershell', 'dos', 'bash', 'shell', 'python', 'javascript', 'typescript',
+  'json', 'xml', 'css', 'scss', 'sql', 'csharp', 'vbnet', 'yaml', 'ini', 'dockerfile', 'nginx',
+  'apache', 'php', 'java', 'go', 'rust', 'cpp', 'c', 'markdown', 'diff', 'lua', 'ruby', 'kotlin'];
+function colorerBlocsCode(root) {
+  if (!root || typeof hljs === 'undefined') return;
+  root.querySelectorAll('pre.note-code-block > code').forEach((code) => {
+    if (code.dataset.colore === '1') return;
+    const texte = code.textContent.replace(/\u200b/g, '');
+    if (!texte.trim()) return;
+    let res;
+    try { res = hljs.highlightAuto(texte, LANGUES_CODE); } catch (e) { return; }
+    if (!res || !res.language || res.relevance < 3) return;
+    code.innerHTML = res.value;
+    code.classList.add('hljs');
+    code.dataset.colore = '1';
+    code.closest('pre').dataset.langue = res.language;
+  });
+}
+
 function ajouterBoutonsCopieCode(root) {
   if (!root) return;
+  colorerBlocsCode(root);
   // Blocs ET code en ligne : un mot de passe ou une clé se met souvent en
   // code en ligne, c'est justement là qu'on veut copier d'un geste.
   // Les liens en font partie : on veut pouvoir récupérer l'adresse sans

@@ -101,7 +101,10 @@ git push origin --tags
 echo.
 echo [OK] Pousse sur %REPO% (%BRANCH%).
 echo      Coolify peut maintenant redeployer.
-goto :fin
+echo.
+timeout /t 5
+endlocal
+exit /b
 
 :erreur
 echo.
