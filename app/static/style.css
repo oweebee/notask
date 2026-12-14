@@ -3431,14 +3431,19 @@ dialog::backdrop { background: rgba(0,0,0,.5); }
 .note-code-block {
   font-family: "Px437 IBM VGA", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* 16px : taille native de la grille 8x16, seule à rendre la police nette
-     (voir @font-face en tête de fichier). 0.9163 : 18px → 16px (−2, demande). */
-  font-size: 1rem;
+     (voir @font-face en tête de fichier). 0.9163 : 18px → 16px (−2, demande).
+     0.9199 : 14px sur demande (la police pixel perd un peu de netteté hors 16px). */
+  font-size: .875rem;
   line-height: 1.5;
   background: rgba(230,224,233,.10);
   padding: .5rem .625rem;
   border-radius: var(--shape-xs);
   margin: .375rem 0;
 }
+/* 0.9198 : le <code> DANS un bloc recevait la police monospace du navigateur
+   (feuille UA : code { font-family: monospace }) au lieu d'hériter de la
+   police du bloc → police et taille différentes du code en ligne. */
+.note-code-block code { font: inherit; }
 
 .note-code-inline {
   display: block;
