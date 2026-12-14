@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9191';
+const APP_VERSION = '0.9192';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -9355,16 +9355,85 @@ function colorerBlocsCode(root) {
   if (!root || typeof hljs === 'undefined') return;
   root.querySelectorAll('pre.note-code-block > code').forEach((code) => {
     if (code.dataset.colore === '1') return;
-    const texte = code.textContent.replace(/\u200b/g, '');
+    const texte = code.textContent.replace(/​/g, '');
     if (!texte.trim()) return;
-    let res;
-    try { res = hljs.highlightAuto(texte, LANGUES_CODE); } catch (e) { return; }
-    if (!res || !res.language || res.relevance < 3) return;
+    let res = null;
+    try {
+      res = hljs.highlightAuto(texte, LANGUES_CODE);
+      // Détection trop incertaine, ou indices PowerShell nets ($env:, Verbe-Nom, .exe) :
+      // PowerShell par défaut (0.9192).
+      const indicesPs = /\$env:|\b[A-Z][a-z]+-[A-Z][A-Za-z]+\b|\.exe\b|\bWrite-Host\b/.test(texte);
+      if (!res || !res.language || res.relevance < 3 || (indicesPs && !/^(powershell|dos|json|xml)$/.test(res.language))) {
+        res = hljs.highlight(texte, { language: 'powershell', ignoreIllegals: true });
+        res.language = 'powershell';
+      }
+    } catch (e) { return; }
     code.innerHTML = res.value;
+    if (!/^(json|xml|css|scss|yaml|ini|markdown|diff)$/.test(res.language)) colorerNomsDeCommande(code);
     code.classList.add('hljs');
     code.dataset.colore = '1';
     code.closest('pre').dataset.langue = res.language;
   });
+}
+
+/* Comme PSReadLine : le NOM DE COMMANDE (1er mot d'une commande — début de
+   ligne, après | ; && || ( {) en jaune, même si la grammaire ne le connaît
+   pas (docker, curl.exe, .\SentinelCtl.exe…). Ne touche que du texte hors
+   balise : un mot déjà coloré (mot-clé, variable…) n'est jamais recoloré. */
+function colorerNomsDeCommande(code) {
+  let attend = true;      // position de commande
+  let suiteLigne = false; // ligne précédente finie par \ ou ` (continuation)
+  const marcher = (parent) => {
+    for (const n of [...parent.childNodes]) {
+      if (n.nodeType === Node.ELEMENT_NODE) {
+        const t = n.textContent;
+        // Paramètre (-Path, -L, --format) : gris, comme PSReadLine.
+        if (/^--?[A-Za-z]/.test(t) && !attend) n.className = 'hljs-params';
+        // « Commande connue » hors position de commande (exec, rm, grep en
+        // argument) : texte normal.
+        if (n.classList.contains('hljs-built_in') && !attend) { n.replaceWith(t); continue; }
+        if (attend && t.trim()) attend = false;
+        // Après if/then/else/do/while/until… : nouvelle commande.
+        if (n.classList.contains('hljs-keyword') && /^(if|then|else|elif|do|while|until|time|sudo|exec|xargs|foreach)$/.test(t.trim())) { attend = true; continue; }
+        if (n.classList.contains('hljs-comment')) { if (/\n/.test(t)) attend = true; continue; }
+        if (!n.className || /hljs-(subst|params)/.test(n.className)) marcher(n);
+        continue;
+      }
+      if (n.nodeType !== Node.TEXT_NODE) continue;
+      const frag = document.createDocumentFragment();
+      const re = /(\r?\n)|(\|\||&&|[|;({])|([^\s|;&(){}]+)|(\s+|&)/g;
+      let m;
+      let modifie = false;
+      while ((m = re.exec(n.data))) {
+        if (m[1]) {
+          if (!suiteLigne) attend = true;
+          suiteLigne = false;
+          frag.append(m[1]);
+        } else if (m[2]) {
+          attend = true; suiteLigne = false; frag.append(m[2]);
+        } else if (m[3]) {
+          const mot = m[3];
+          if (mot === '\\' || mot === '`') { suiteLigne = !attend; frag.append(mot); continue; }
+          if (!attend && /^--?[A-Za-z]/.test(mot)) {
+            const sp = document.createElement('span');
+            sp.className = 'hljs-params';
+            sp.textContent = mot;
+            frag.append(sp);
+            modifie = true;
+          } else if (attend && /^[.\w\\/:~-]/.test(mot) && !/^[\d-]/.test(mot) && !mot.includes('=')) {
+            const sp = document.createElement('span');
+            sp.className = 'hljs-built_in';
+            sp.textContent = mot;
+            frag.append(sp);
+            modifie = true;
+          } else frag.append(mot);
+          attend = false; suiteLigne = false;
+        } else frag.append(m[4]);
+      }
+      if (modifie) n.replaceWith(frag);
+    }
+  };
+  marcher(code);
 }
 
 function ajouterBoutonsCopieCode(root) {

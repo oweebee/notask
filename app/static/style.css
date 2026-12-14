@@ -5365,6 +5365,8 @@ body.quick-capture #nc-content { flex: 1; min-height: 30vh; }
 /* 0.9190 : coloration syntaxique (colorerBlocsCode) — couleurs de la console
    PowerShell (PSReadLine par défaut, palette Windows Terminal « Campbell »). */
 pre.note-code-block code.hljs { background: none; padding: 0; }
+/* 0.9192 : bloc coloré = fond de la console PowerShell (lisibilité des couleurs sur toute carte). */
+pre.note-code-block:has(> code.hljs) { background: #012456; color: #cccccc; }
 .hljs-built_in, .hljs-title, .hljs-title.function_, .hljs-selector-tag, .hljs-selector-id,
 .hljs-selector-class, .hljs-section { color: #f9f1a5; }            /* Command : jaune vif */
 .hljs-keyword, .hljs-variable, .hljs-template-variable, .hljs-name,
