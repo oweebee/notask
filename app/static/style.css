@@ -142,7 +142,12 @@ html.mode-gris #view-tasks .agenda-item.today::before { background: #2f7a3c !imp
 
 /* Boîtes de dialogue (édition, profil, outils, historique…) : hors de la
    chaîne ci-dessus (siblings de #screen-app), grisées en bloc. */
-html.mode-gris body > dialog { filter: grayscale(1); }
+html.mode-gris body > dialog:not(#dlg-note-simple) { filter: grayscale(1); }
+/* 0.9191 : édition rapide en noir et blanc SAUF le contenu (coloration du code, couleurs de texte). */
+html.mode-gris #dlg-note-simple > *:not(.dns-card),
+html.mode-gris #dlg-note-simple .dns-card > *:not(#dns-content-field),
+html.mode-gris #dns-content-field > *:not(#dns-content) { filter: grayscale(1); }
+html.mode-gris #dlg-note-simple .dns-card { background: #3d3d3d !important; }
 /* 0.9176 : fond de page noir. */
 html.mode-gris body, html.mode-gris header.topbar { background: #000 !important; }
 /* 0.9175 : liseré blanc 1 px (outline intérieur, sans décalage de mise en page). */
