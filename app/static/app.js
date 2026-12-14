@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9196';
+const APP_VERSION = '0.9197';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -9357,8 +9357,22 @@ const NOMS_LANGUES_CODE = {
   javascript: 'JavaScript', typescript: 'TypeScript', json: 'JSON', xml: 'HTML / XML', css: 'CSS',
   scss: 'SCSS', sql: 'SQL', csharp: 'C#', vbnet: 'VB.NET', yaml: 'YAML', ini: 'INI', dockerfile: 'Dockerfile',
   nginx: 'Nginx', apache: 'Apache', php: 'PHP', java: 'Java', go: 'Go', rust: 'Rust', cpp: 'C++', c: 'C',
-  markdown: 'Markdown', diff: 'Diff', lua: 'Lua', ruby: 'Ruby', kotlin: 'Kotlin',
+  markdown: 'Markdown', diff: 'Diff', lua: 'Lua', ruby: 'Ruby', kotlin: 'Kotlin', commande: 'Commande',
 };
+/* Ressemble à une commande : 1 à 12 lignes courtes, chacune commençant par un
+   nom de programme en minuscules (ou .\ ./ $), sans ponctuation de phrase en
+   fin de ligne. Les raccourcis clavier (« ALT+R … », « Ctrl + Alt … ») et le
+   texte ordinaire n'y ressemblent pas. */
+function resembleCommande(texte) {
+  const lignes = texte.split('\n').map((l) => l.trim()).filter(Boolean);
+  if (!lignes.length || lignes.length > 12) return false;
+  // Un seul mot (mot de passe, clé, identifiant…) : seulement s'il n'a que des minuscules (diskshadow, ipconfig.exe).
+  if (lignes.length === 1 && !/\s/.test(lignes[0])) return /^[a-z]+(\.(exe|msc|cpl))?$/.test(lignes[0]);
+  return lignes.every((l) => l.length <= 200
+    && /^(\.[\\/]|\$|[a-z][\w.-]*(\s|$))/.test(l)
+    && !/[.:!?]$/.test(l.replace(/[a-z]:\\?$/i, '')));
+}
+
 function colorerBlocsCode(root) {
   if (!root || typeof hljs === 'undefined') return;
   // 0.9196 : aussi le code « en ligne » (affiché en bloc, une seule ligne : commandes courtes).
@@ -9383,6 +9397,11 @@ function colorerBlocsCode(root) {
         res.language = 'dos';
       } else if (auto && auto.language && auto.relevance >= (enLigne ? 6 : 5)) {
         res = auto;
+      } else if (resembleCommande(texte)) {
+        // 0.9197 : ligne(s) de commande sans langage sûr (winget …, diskshadow, list shadows all) :
+        // couleurs PowerShell, étiquette neutre « Commande », fond noir.
+        res = hljs.highlight(texte, { language: 'powershell', ignoreIllegals: true });
+        res.language = 'commande';
       }
       // Sinon : pas assez sûr que ce soit du code (raccourcis clavier, texte…) → laissé tel quel.
     } catch (e) { return; }
