@@ -5367,8 +5367,8 @@ body.quick-capture #nc-content { flex: 1; min-height: 30vh; }
 pre.note-code-block code.hljs { background: none; padding: 0; }
 /* 0.9192 : bloc coloré = fond de la console PowerShell (lisibilité des couleurs sur toute carte). */
 /* 0.9193 : PowerShell = fond bleu console PS ; tout le reste (cmd, bash…) = noir console cmd. */
-pre.note-code-block:has(> code.hljs) { background: #0c0c0c; color: #cccccc; }
-pre.note-code-block[data-langue="powershell"]:has(> code.hljs) { background: #012456; }
+pre.note-code-block:has(> code.hljs), code.note-code-inline.hljs { background: #0c0c0c; color: #cccccc; }
+pre.note-code-block[data-langue="powershell"]:has(> code.hljs), code.note-code-inline.hljs[data-langue="powershell"] { background: #012456; }
 .hljs-built_in, .hljs-title, .hljs-title.function_, .hljs-selector-tag, .hljs-selector-id,
 .hljs-selector-class, .hljs-section { color: #f9f1a5; }            /* Command : jaune vif */
 .hljs-keyword, .hljs-variable, .hljs-template-variable, .hljs-name,
@@ -5382,7 +5382,7 @@ pre.note-code-block[data-langue="powershell"]:has(> code.hljs) { background: #01
 .hljs-deletion { color: #e74856; }
 
 /* 0.9194 : étiquette du langage détecté, en tête du bloc (pseudo-élément : jamais dans le texte). */
-pre.note-code-block[data-langue-nom]::before {
+pre.note-code-block[data-langue-nom]::before, code.note-code-inline[data-langue-nom]::before {
   content: attr(data-langue-nom);
   float: left;
   margin: -.125rem 0 .375rem;
@@ -5397,10 +5397,10 @@ pre.note-code-block[data-langue-nom]::before {
   user-select: none;
   pointer-events: none;
 }
-pre.note-code-block[data-langue="powershell"]::before { color: #f9f1a5; border-color: rgba(249, 241, 165, .35); }
-pre.note-code-block[data-langue="dos"]::before { color: #f2f2f2; }
+pre.note-code-block[data-langue="powershell"]::before, code.note-code-inline[data-langue="powershell"]::before { color: #f9f1a5; border-color: rgba(249, 241, 165, .35); }
+pre.note-code-block[data-langue="dos"]::before, code.note-code-inline[data-langue="dos"]::before { color: #f2f2f2; }
 /* Étiquette et pastille de copie sur la même ligne ; le code commence dessous. */
-pre.note-code-block[data-langue-nom] > code { display: block; clear: both; }
+pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-nom] > .hl-corps { display: block; clear: both; }
 
 /* 0.9195 : même étiquette que le langage des blocs de code, sur les notasks masquées. */
 .term-mask::before {

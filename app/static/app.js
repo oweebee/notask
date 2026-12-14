@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9195';
+const APP_VERSION = '0.9196';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -9361,32 +9361,40 @@ const NOMS_LANGUES_CODE = {
 };
 function colorerBlocsCode(root) {
   if (!root || typeof hljs === 'undefined') return;
-  root.querySelectorAll('pre.note-code-block > code').forEach((code) => {
+  // 0.9196 : aussi le code « en ligne » (affiché en bloc, une seule ligne : commandes courtes).
+  root.querySelectorAll('pre.note-code-block > code, code.note-code-inline').forEach((code) => {
     if (code.dataset.colore === '1') return;
-    const texte = code.textContent.replace(/​/g, '');
+    const enLigne = code.classList.contains('note-code-inline');
+    if (enLigne && code.closest('pre')) return;
+    const boite = enLigne ? code : code.closest('pre');
+    const texte = texteCodeSansBouton(code).replace(/​/g, '');
     if (!texte.trim()) return;
     let res = null;
     try {
-      res = hljs.highlightAuto(texte, LANGUES_CODE);
-      // Détection trop incertaine, ou indices PowerShell nets ($env:, Verbe-Nom, .exe) :
-      // PowerShell par défaut (0.9192).
-      const indicesPs = /\$env:|\b[A-Z][a-z]+-[A-Z][A-Za-z]+\b|\.exe\b|\bWrite-Host\b/.test(texte);
-      // Indices cmd : %VAR%, @echo off, commutateurs /x, goto/set.
+      const auto = hljs.highlightAuto(texte, LANGUES_CODE);
+      // Indices nets : PowerShell ($env:, Verbe-Nom, .exe, .ps1) / cmd (%VAR%, @echo off, /x, set/goto/rem).
+      const indicesPs = /\$env:|\b[A-Z][a-z]+-[A-Z][A-Za-z]+\b|\.exe\b|\.ps1\b|\bWrite-Host\b/.test(texte);
       const indicesCmd = !indicesPs && /%\w+%|@echo\s+off|(^|\s)\/[a-z?]{1,3}\b|^\s*(set|goto|call|rem)\s/im.test(texte);
-      if (indicesCmd && (!res || res.relevance < 5 || res.language !== 'bash')) {
-        res = hljs.highlight(texte, { language: 'dos', ignoreIllegals: true });
-        res.language = 'dos';
-      } else if (!res || !res.language || res.relevance < 3 || (indicesPs && !/^(powershell|dos|json|xml)$/.test(res.language))) {
+      if (indicesPs) {
         res = hljs.highlight(texte, { language: 'powershell', ignoreIllegals: true });
         res.language = 'powershell';
+      } else if (indicesCmd && !(auto && auto.language === 'bash' && auto.relevance >= 5)) {
+        res = hljs.highlight(texte, { language: 'dos', ignoreIllegals: true });
+        res.language = 'dos';
+      } else if (auto && auto.language && auto.relevance >= (enLigne ? 6 : 5)) {
+        res = auto;
       }
+      // Sinon : pas assez sûr que ce soit du code (raccourcis clavier, texte…) → laissé tel quel.
     } catch (e) { return; }
-    code.innerHTML = res.value;
-    if (!/^(json|xml|css|scss|yaml|ini|markdown|diff)$/.test(res.language)) colorerNomsDeCommande(code);
+    if (!res) return;
+    const bouton = enLigne ? code.querySelector(':scope > .code-copy-btn') : null;
+    code.innerHTML = enLigne ? `<span class="hl-corps">${res.value}</span>` : res.value;
+    if (bouton) code.prepend(bouton);
+    if (!/^(json|xml|css|scss|yaml|ini|markdown|diff)$/.test(res.language)) colorerNomsDeCommande(enLigne ? code.querySelector('.hl-corps') : code);
     code.classList.add('hljs');
     code.dataset.colore = '1';
-    code.closest('pre').dataset.langue = res.language;
-    code.closest('pre').dataset.langueNom = NOMS_LANGUES_CODE[res.language] || res.language;
+    boite.dataset.langue = res.language;
+    boite.dataset.langueNom = NOMS_LANGUES_CODE[res.language] || res.language;
   });
 }
 
