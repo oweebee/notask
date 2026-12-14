@@ -5401,3 +5401,21 @@ pre.note-code-block[data-langue="powershell"]::before { color: #f9f1a5; border-c
 pre.note-code-block[data-langue="dos"]::before { color: #f2f2f2; }
 /* Étiquette et pastille de copie sur la même ligne ; le code commence dessous. */
 pre.note-code-block[data-langue-nom] > code { display: block; clear: both; }
+
+/* 0.9195 : même étiquette que le langage des blocs de code, sur les notasks masquées. */
+.term-mask::before {
+  content: 'Masquée';
+  position: absolute;
+  top: .4rem;
+  left: .5rem;
+  z-index: 3;
+  padding: .05rem .5rem;
+  border-radius: var(--shape-full, 999px);
+  font: 600 .625rem/1.5 Roboto, system-ui, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #cccccc;
+  background: rgba(0, 0, 0, .55);
+  border: 1px solid rgba(255, 255, 255, .18);
+  pointer-events: none;
+}
