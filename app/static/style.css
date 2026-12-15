@@ -5679,7 +5679,7 @@ html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; op
 .dns-elargir-btn .fl-int, .dns-elargir-btn.actif .fl-ext { opacity: 0; }
 .dns-elargir-btn.actif .fl-int { opacity: 1; }
 #dlg-note-simple .title-row { padding-right: 2.25rem; }
-#dlg-note-simple.note-large { width: min(966px, 96vw); max-width: 96vw; } /* 0.9273 : ×1.75 */
+/* 0.9277 : largeur recalculée depuis la base de la notask ouverte (voir fin de fichier). */
 /* 0.9273 : notask ouverte = mêmes coins que les cartes de l'accueil (--shape-sm). */
 .dns-card, .dns-bottom-bar { border-radius: var(--shape-sm); }
 /* 0.9274 : création de notask (composeur) et fenêtre Outils : coins des cartes (--shape-sm). */
@@ -5690,3 +5690,7 @@ html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; op
 /* 0.9275 : la <dialog> elle-même (rayon 28px + overflow:hidden) rognait les coins de .dns-card /
    .dns-bottom-bar : même rayon que les cartes. */
 #dlg-note-simple { border-radius: var(--shape-sm); }
+/* 0.9277 : notask ouverte — base 20 % plus large que les autres boîtes (552 → 662px),
+   bouton « élargir » = ×1.70 de cette base (1126px). Tout part de --note-ouverte-l. */
+#dlg-note-simple { --note-ouverte-l: 662px; width: min(var(--note-ouverte-l), 92vw); }
+#dlg-note-simple.note-large { width: min(calc(var(--note-ouverte-l) * 1.7), 96vw); max-width: 96vw; }
