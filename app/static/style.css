@@ -5679,4 +5679,11 @@ html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; op
 .dns-elargir-btn .fl-int, .dns-elargir-btn.actif .fl-ext { opacity: 0; }
 .dns-elargir-btn.actif .fl-int { opacity: 1; }
 #dlg-note-simple .title-row { padding-right: 2.25rem; }
-#dlg-note-simple.note-large { width: min(828px, 96vw); max-width: 96vw; }
+#dlg-note-simple.note-large { width: min(966px, 96vw); max-width: 96vw; } /* 0.9273 : ×1.75 */
+/* 0.9273 : notask ouverte = mêmes coins que les cartes de l'accueil (--shape-sm). */
+.dns-card, .dns-bottom-bar { border-radius: var(--shape-sm); }
+/* 0.9274 : création de notask (composeur) et fenêtre Outils : coins des cartes (--shape-sm). */
+.nc-card, .nc-toolbar-block, .note-composer:has(> .nc-toolbar-block:not([hidden])) { border-radius: var(--shape-sm); }
+.note-composer:has(> .nc-toolbar-block:not([hidden])) > .nc-card { border-radius: var(--shape-sm) var(--shape-sm) 0 0; }
+.note-composer:has(> .nc-toolbar-block:not([hidden])) > .nc-toolbar-block { border-radius: 0 0 var(--shape-sm) var(--shape-sm); }
+#dlg-outils, #dlg-outils .outil-bloc { border-radius: var(--shape-sm); }
