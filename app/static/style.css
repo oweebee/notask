@@ -5592,3 +5592,8 @@ html:not(.mode-gris) .agenda-item::before { background: none; }
 .label-new-row button { border-radius: var(--shape-xs); }
 /* 0.9260 : liseré blanc moins lissé / moins large : flou du cœur .2px, halo .6px. */
 /* 0.9261 : liseré blanc plus transparent (opacité 65 % → 50 %). */
+/* 0.9262 : le contour noir des titres s'applique aussi aux icônes des notasks (cartes + éditeurs).
+   SVG : drop-shadow (text-shadow sans effet) — deux passes qui approchent le contour lissé des titres. */
+.note-title-row > .note-icon svg, .icon-pick-btn svg {
+  filter: drop-shadow(0 0 .8px rgba(0,0,0,.65)) drop-shadow(0 0 1.5px rgba(0,0,0,.65));
+}
