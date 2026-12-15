@@ -5471,3 +5471,10 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
   color: #ff8a8a; background: rgba(231, 72, 86, .15); border: 1px solid rgba(231, 72, 86, .6);
   user-select: none; pointer-events: none;
 }
+
+/* 0.9210 : endroit en cause, surligné dans le code. */
+mark.code-erreur {
+  background: rgba(231, 72, 86, .35); color: #fff;
+  border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 138, 138, .9);
+  text-decoration: underline wavy #ff8a8a; text-underline-offset: 3px;
+}

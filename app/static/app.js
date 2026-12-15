@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9209';
+const APP_VERSION = '0.9210';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -9469,7 +9469,14 @@ function colorerBlocsCode(root) {
     boite.dataset.langue = res.language;
     boite.dataset.langueNom = NOMS_LANGUES_CODE[res.language] || res.language;
     const err = verifierCode(texte, res.language);
-    if (err) { boite.dataset.erreur = err; boite.title = 'Erreur probable : ' + err; }
+    if (err) {
+      boite.dataset.erreur = err.msg;
+      boite.title = 'Erreur probable : ' + err.msg;
+      // 0.9210 : surligne l'endroit en cause dans le code.
+      const cible = enLigne ? code.querySelector('.hl-corps') : code;
+      if (err.debut2 != null) surlignerErreurCode(cible, err.debut2, err.debut2 + 1);
+      if (err.debut != null) surlignerErreurCode(cible, err.debut, err.fin);
+    }
   });
 }
 
@@ -9481,11 +9488,11 @@ function colorerBlocsCode(root) {
    Renvoie un court message, ou null si rien de suspect. */
 function verifierCode(texte, langue) {
   try {
-    if (langue === 'json') { JSON.parse(texte); return null; }
+    if (langue === 'json') { JSON.parse(texte); return null; }  // erreur → catch
     if (langue === 'xml' && /^\s*<\?xml|^\s*<[a-z][\w:-]*[^>]*xmlns/i.test(texte)) {
       const doc = new DOMParser().parseFromString(texte, 'application/xml');
       const pe = doc.querySelector('parsererror');
-      return pe ? 'XML invalide' : null;
+      return pe ? { msg: 'XML invalide' } : null;
     }
     if ((langue === 'javascript') && !/^\s*(import|export)\s/m.test(texte) && !/\bawait\b/.test(texte)) {
       // eslint-disable-next-line no-new-func
@@ -9494,10 +9501,54 @@ function verifierCode(texte, langue) {
     }
   } catch (e) {
     // Messages du navigateur en anglais et variables d'un navigateur à l'autre : message court.
-    return langue === 'json' ? 'JSON invalide' : 'syntaxe JavaScript invalide';
+    if (langue !== 'json') return { msg: 'syntaxe JavaScript invalide' };
+    // Position de l'erreur : Chrome « position N », Firefox « line L column C ».
+    const m = String(e && e.message || '');
+    let pos = null;
+    const mp = m.match(/position (\d+)/);
+    const ml = m.match(/line (\d+) column (\d+)/);
+    if (mp) pos = Number(mp[1]);
+    else if (ml) {
+      const lignes = texte.split('\n');
+      pos = lignes.slice(0, Number(ml[1]) - 1).reduce((t, l) => t + l.length + 1, 0) + Number(ml[2]) - 1;
+    }
+    if (pos == null) {
+      // Pas de position dans le message : cas fréquents repérés à la main
+      // (virgule finale, guillemets simples, déséquilibre d'accolades).
+      const mv = texte.match(/,\s*[\]}]/) || texte.match(/'[^'\n]*'/);
+      if (mv) pos = mv.index;
+      else { const eq = equilibreCode(texte, 'javascript'); if (eq) return { ...eq, msg: 'JSON invalide — ' + eq.msg }; }
+    }
+    if (pos != null && pos >= texte.length) pos = Math.max(0, texte.length - 1);
+    return { msg: 'JSON invalide', debut: pos, fin: pos == null ? null : pos + 1 };
   }
   return equilibreCode(texte, langue);
 }
+/* Entoure les caractères [debut, fin[ du texte de `el` d'un <mark class="code-erreur">,
+   à travers les <span> de la coloration (découpe des nœuds texte). */
+function surlignerErreurCode(el, debut, fin) {
+  if (!el || debut == null || fin == null || fin <= debut) return;
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const morceaux = [];
+  let pos = 0;
+  for (let t = w.nextNode(); t; t = w.nextNode()) {
+    const a = pos;
+    const b = pos + t.data.length;
+    pos = b;
+    if (b <= debut || a >= fin) continue;
+    morceaux.push([t, Math.max(debut, a) - a, Math.min(fin, b) - a]);
+  }
+  for (const [t, x, y] of morceaux) {
+    let n = t;
+    if (x > 0) n = n.splitText(x);
+    if (y - x < n.data.length) n.splitText(y - x);
+    const mk = document.createElement('mark');
+    mk.className = 'code-erreur';
+    n.replaceWith(mk);
+    mk.appendChild(n);
+  }
+}
+
 function equilibreCode(texte, langue) {
   const comDiese = /^(powershell|commande|bash|shell|python|yaml|ruby|dockerfile|nginx|apache|ini)$/.test(langue);
   const comSlash = /^(javascript|typescript|css|scss|csharp|java|go|rust|cpp|c|php|kotlin)$/.test(langue);
@@ -9514,7 +9565,7 @@ function equilibreCode(texte, langue) {
       i--; continue;
     }
     if (comSlash && ch === '/' && texte[i + 1] === '/') { while (i < texte.length && texte[i] !== '\n') i++; i--; continue; }
-    if (comSlash && ch === '/' && texte[i + 1] === '*') { const f = texte.indexOf('*/', i + 2); if (f < 0) return `commentaire /* non fermé (ligne ${ligne})`; ligne += (texte.slice(i, f).match(/\n/g) || []).length; i = f + 1; continue; }
+    if (comSlash && ch === '/' && texte[i + 1] === '*') { const f = texte.indexOf('*/', i + 2); if (f < 0) return { msg: `commentaire /* non fermé (ligne ${ligne})`, debut: i, fin: i + 2 }; ligne += (texte.slice(i, f).match(/\n/g) || []).length; i = f + 1; continue; }
     if (ch === '"' || ch === "'" || (ch === '`' && /^(javascript|typescript|bash|shell)$/.test(langue))) {
       // Apostrophe dans un mot (l'adresse, don't) : pas une chaîne.
       if (ch === "'" && /\w/.test(texte[i - 1] || '') && /\w/.test(texte[i + 1] || '')) continue;
@@ -9527,17 +9578,17 @@ function equilibreCode(texte, langue) {
         if (c === ch) break;
         if (c === '\n') { if (ch !== '`' && !/^(powershell|python)$/.test(langue)) { /* chaîne sur plusieurs lignes : on tolère */ } ligne++; }
       }
-      if (j >= texte.length) return `guillemet ${ch} non fermé (ligne ${debut})`;
+      if (j >= texte.length) { const fl = texte.indexOf('\n', i); return { msg: `guillemet ${ch} non fermé (ligne ${debut})`, debut: i, fin: fl < 0 ? texte.length : fl }; }
       i = j; continue;
     }
-    if (ch === '(' || ch === '[' || ch === '{') pile.push([ch, ligne]);
+    if (ch === '(' || ch === '[' || ch === '{') pile.push([ch, ligne, i]);
     else if (paires[ch]) {
       const haut = pile.pop();
-      if (!haut) return `${ch} en trop (ligne ${ligne})`;
-      if (haut[0] !== paires[ch]) return `${haut[0]} (ligne ${haut[1]}) fermé par ${ch} (ligne ${ligne})`;
+      if (!haut) return { msg: `${ch} en trop (ligne ${ligne})`, debut: i, fin: i + 1 };
+      if (haut[0] !== paires[ch]) return { msg: `${haut[0]} (ligne ${haut[1]}) fermé par ${ch} (ligne ${ligne})`, debut: i, fin: i + 1, debut2: haut[2] };
     }
   }
-  if (pile.length) { const [c, l] = pile[pile.length - 1]; return `${c} non fermé (ligne ${l})`; }
+  if (pile.length) { const [c, l, p] = pile[pile.length - 1]; return { msg: `${c} non fermé (ligne ${l})`, debut: p, fin: p + 1 }; }
   return null;
 }
 
