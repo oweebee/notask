@@ -5552,5 +5552,5 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
 /* 0.9242 : dates des échéances — cœur du contour à 65 % (les titres restent à 80 %). */
 .agenda-col .agenda-item-due {
   text-shadow: -.75px -.75px 1.2px rgba(0,0,0,.65), .75px -.75px 1.2px rgba(0,0,0,.65), -.75px .75px 1.2px rgba(0,0,0,.65),
-    .75px .75px 1.2px rgba(0,0,0,.65), 0 0 2.25px rgba(0,0,0,.65);
+    .75px .75px 1.2px rgba(0,0,0,.65), 0 0 1.5px rgba(0,0,0,.65); /* 0.9243 : halo −33 % (2.25 → 1.5px) */
 }
