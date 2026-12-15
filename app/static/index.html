@@ -17,7 +17,7 @@
      texte au chargement. -->
 <link rel="preload" href="/static/fonts/Px437_IBM_VGA_8x16.ttf" as="font" type="font/ttf" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=2.9202">
+<link rel="stylesheet" href="/static/style.css?v=2.9205">
 
 <!-- PWA : installabilité (manifest) + couleurs de barre système, cohérentes
      avec --md-surface en CSS (#141218). apple-touch-icon pointe vers un
@@ -106,7 +106,10 @@
     </button>
     <!-- 0.9201 : affichage compact de l'accueil (titre + icône + description). -->
     <button class="compact-btn" id="btn-compact" type="button" aria-label="Affichage compact" aria-pressed="false" title="Affichage compact (titres seulement)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path class="cmp-lignes" d="M8 13.2h8M8 16.6h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g class="oeil-ouvert"><path d="M3 12c2.4-4 5.4-6 9-6s6.6 2 9 6c-2.4 4-5.4 6-9 6s-6.6-2-9-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></g>
+        <g class="oeil-ferme"><path d="M3 11c2.4 3.4 5.4 5 9 5s6.6-1.6 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.2 14.6l-1.3 1.9M12 16v2.3M17.8 14.6l1.3 1.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g>
+      </svg>
     </button>
     <button class="top-entry top-entry-yellow" id="btn-profil" type="button">Options</button>
     <button class="top-entry top-entry-blue" id="btn-outils" type="button">Outils</button>
@@ -636,9 +639,9 @@
        Voir appliquerZoom()/chargerZoom() dans app.js. -->
   <section class="profil-carte">
     <h3>Affichage</h3>
-    <p class="aide">Réduit la taille de toute l'application, utile sur un écran à haute résolution. Réglage propre à ce navigateur.</p>
+    <p class="aide">Réduit ou agrandit (jusqu'à 125 %) toute l'application. Réglage propre à ce navigateur.</p>
     <div class="profil-zoom-row">
-      <input type="range" id="profil-zoom" min="70" max="100" step="5" value="100"
+      <input type="range" id="profil-zoom" min="70" max="125" step="5" value="100"
              aria-label="Taille de l'affichage">
       <span class="profil-zoom-val" id="profil-zoom-val">100 %</span>
     </div>
@@ -877,6 +880,6 @@
 </dialog>
 
 <script src="/static/vendor/highlight.min.js?v=11.12.0"></script>
-<script src="/static/app.js?v=0.9202"></script>
+<script src="/static/app.js?v=0.9205"></script>
 </body>
 </html>
