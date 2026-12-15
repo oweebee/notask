@@ -5542,9 +5542,9 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
    rognait son contour noir : on élargit sa boîte de 3px sans bouger le texte. */
 .agenda-item .agenda-item-text { padding: 3px 3px; margin: -3px -3px; }
 /* 0.9232 : liserés blancs moins lissés (~4/10) : cœur net 1px, flou .4px, halo 1px. */
-/* 0.9235 : colonne d'échéances À DROITE seulement — titre et date de chaque ligne :
-   contour noir en demi-taille (décalage .5px, flou .8px, halo 1.5px), opacité 65 %. */
-.agenda-col .agenda-item-text, .agenda-col .agenda-item-due {
-  text-shadow: -.5px -.5px .8px rgba(0,0,0,.65), .5px -.5px .8px rgba(0,0,0,.65), -.5px .5px .8px rgba(0,0,0,.65),
-    .5px .5px .8px rgba(0,0,0,.65), 0 0 1.5px rgba(0,0,0,.65);
+/* 0.9236 : colonne d'échéances à droite (titres de groupes, titres et dates des lignes) :
+   contour noir d'origine à 75 % de sa taille (décalage .75px, flou 1.2px, halo 2.25px), opacité 65 %. */
+.agenda-col .agenda-group > h2, .agenda-col .agenda-item-text, .agenda-col .agenda-item-due {
+  text-shadow: -.75px -.75px 1.2px rgba(0,0,0,.5), .75px -.75px 1.2px rgba(0,0,0,.5), -.75px .75px 1.2px rgba(0,0,0,.5),
+    .75px .75px 1.2px rgba(0,0,0,.5), 0 0 2.25px rgba(0,0,0,.65); /* 0.9237 : cœur à 50 %, halo 65 % */
 }
