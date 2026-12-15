@@ -5545,6 +5545,6 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
 /* 0.9236 : colonne d'échéances à droite (titres de groupes, titres et dates des lignes) :
    contour noir d'origine à 75 % de sa taille (décalage .75px, flou 1.2px, halo 2.25px), opacité 65 %. */
 .agenda-col .agenda-group > h2, .agenda-col .agenda-item-text, .agenda-col .agenda-item-due {
-  text-shadow: -.75px -.75px 1.2px rgba(0,0,0,.5), .75px -.75px 1.2px rgba(0,0,0,.5), -.75px .75px 1.2px rgba(0,0,0,.5),
-    .75px .75px 1.2px rgba(0,0,0,.5), 0 0 2.25px rgba(0,0,0,.65); /* 0.9237 : cœur à 50 %, halo 65 % */
+  text-shadow: -.75px -.75px 1.2px rgba(0,0,0,1), .75px -.75px 1.2px rgba(0,0,0,1), -.75px .75px 1.2px rgba(0,0,0,1),
+    .75px .75px 1.2px rgba(0,0,0,1), 0 0 2.25px rgba(0,0,0,.65); /* 0.9239 : cœur OPAQUE (100 %), halo 65 % */
 }
