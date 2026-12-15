@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9256';
+const APP_VERSION = '0.9260';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -237,7 +237,7 @@ const COLORS = [
 // pouvoir les poser en style inline sur un libellé (voir renderLabelsDrawer)
 // ou comme couleur de texte (voir la palette partagée construirePalette).
 const LABEL_COLOR_HEX = {
-  red: '#ab4047', coral: '#a84633', orange: '#8f571d', amber: '#856614',
+  red: '#9c3530', /* 0.9258 : plus vermillon, plus sombre (était #ab4047) */ coral: '#a84633', orange: '#8f571d', amber: '#856614',
   yellow: '#7a6f12', lime: '#55771c', green: '#2f7a3c', emerald: '#16785b',
   teal: '#15706f', cyan: '#146d8a', blue: '#2366ae', indigo: '#4e5bbf',
   violet: '#6a4fc3', purple: '#8a41be', magenta: '#a038a0', pink: '#ac3779',
