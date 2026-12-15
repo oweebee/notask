@@ -132,9 +132,9 @@ html.mode-gris #view-tasks .agenda-item > *:not(.agenda-item-icon) { filter: gra
 html.mode-gris .agenda-col .agenda-group.late > h2,
 html.mode-gris #view-tasks .agenda-group.late > h2 { filter: none; }
 html.mode-gris .agenda-col .agenda-item.late,
-html.mode-gris #view-tasks .agenda-item.late { background: #ab4047 !important; }
+html.mode-gris #view-tasks .agenda-item.late { background: #8e1418 !important; }
 html.mode-gris .agenda-col .agenda-item.late::before,
-html.mode-gris #view-tasks .agenda-item.late::before { background: #ab4047 !important; }
+html.mode-gris #view-tasks .agenda-item.late::before { background: #8e1418 !important; }
 html.mode-gris .agenda-col .agenda-item.today,
 html.mode-gris #view-tasks .agenda-item.today { background: #2f7a3c !important; }
 html.mode-gris .agenda-col .agenda-item.today::before,
@@ -1332,7 +1332,7 @@ main { padding: 1.5rem 1.5rem 3rem; width: 75%; margin: 0 auto; }
    .agenda-item lui-même, ::before suit automatiquement. La pastille
    d'icône (.agenda-item-icon) garde son propre disque sombre par-dessus,
    donc reste visible sans règle supplémentaire. */
-.agenda-item.late { background: #ab4047 !important; color: #fff; }
+.agenda-item.late { background: #8e1418 !important; color: #fff; }
 .agenda-item.today { background: #2f7a3c !important; color: #fff; }
 .agenda-item.late .agenda-item-due,
 .agenda-item.today .agenda-item-due { color: #fff; font-weight: 600; }
@@ -5606,3 +5606,4 @@ html:not(.mode-gris) #labels-list .label-item .label { color: #fff; }
 /* 0.9265 : titres et dates des lignes d'échéances (droite) en blanc pur opaque — mode couleur. */
 html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-text,
 html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; opacity: 1; }
+/* 0.9266 : rouge « en retard » plus sang (#ab4047 → #8e1418). */
