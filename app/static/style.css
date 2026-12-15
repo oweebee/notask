@@ -5546,18 +5546,18 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
 /* 0.9236 : colonne d'échéances à droite (titres de groupes, titres et dates des lignes) :
    contour noir d'origine à 75 % de sa taille (décalage .75px, flou 1.2px, halo 2.25px), opacité 65 %. */
 .agenda-col .agenda-group > h2, .agenda-col .agenda-item-text, .agenda-col .agenda-item-due {
-  text-shadow: -.75px -.75px .5px rgba(0,0,0,.8), .75px -.75px .5px rgba(0,0,0,.8), -.75px .75px .5px rgba(0,0,0,.8),
-    .75px .75px .5px rgba(0,0,0,.8), 0 0 1px rgba(0,0,0,.65); /* 0.9248 : cœur 80 %, lissage ~3/10 */
+  text-shadow: -.75px -.75px .5px rgba(0,0,0,.6), .75px -.75px .5px rgba(0,0,0,.6), -.75px .75px .5px rgba(0,0,0,.6),
+    .75px .75px .5px rgba(0,0,0,.6), 0 0 1px rgba(0,0,0,.65); /* 0.9248 : cœur 80 %, lissage ~3/10 */
 }
 /* 0.9245 : dates des échéances — cœur 65 %, peu lissé (~2/10) : flou .3px, halo .6px. */
 .agenda-col .agenda-item-due {
-  text-shadow: -.75px -.75px .3px rgba(0,0,0,.65), .75px -.75px .3px rgba(0,0,0,.65), -.75px .75px .3px rgba(0,0,0,.65),
-    .75px .75px .3px rgba(0,0,0,.65), 0 0 .6px rgba(0,0,0,.65);
+  text-shadow: -.75px -.75px .3px rgba(0,0,0,.45), .75px -.75px .3px rgba(0,0,0,.45), -.75px .75px .3px rgba(0,0,0,.45),
+    .75px .75px .3px rgba(0,0,0,.45), 0 0 .6px rgba(0,0,0,.65);
 }
 /* 0.9247 : noms des catégories (gauche) = même contour que les titres d'échéances (droite). */
 #labels-list .label-item .label, html.mode-gris #labels-list .label-item .label {
-  text-shadow: -.75px -.75px .5px rgba(0,0,0,.8), .75px -.75px .5px rgba(0,0,0,.8), -.75px .75px .5px rgba(0,0,0,.8),
-    .75px .75px .5px rgba(0,0,0,.8), 0 0 1px rgba(0,0,0,.65);
+  text-shadow: -.75px -.75px .5px rgba(0,0,0,.6), .75px -.75px .5px rgba(0,0,0,.6), -.75px .75px .5px rgba(0,0,0,.6),
+    .75px .75px .5px rgba(0,0,0,.6), 0 0 1px rgba(0,0,0,.65);
 }
 /* 0.9248 : titres d'échéances + noms de catégories : lissage ~3/10 (flou .5px, halo 1px). */
 /* 0.9249 : titres des lignes d'échéances (droite) alignés sur les noms de catégories (gauche) :
@@ -5567,11 +5567,12 @@ html.mode-gris .agenda-col .agenda-item .agenda-item-text { font-weight: 700; }
 /* 0.9250 : titres des lignes d'échéances en 12px ; contour réduit en proportion (×12/14). */
 .agenda-col .agenda-item .agenda-item-text {
   font-size: .75rem;
-  text-shadow: -.64px -.64px .43px rgba(0,0,0,.8), .64px -.64px .43px rgba(0,0,0,.8), -.64px .64px .43px rgba(0,0,0,.8),
-    .64px .64px .43px rgba(0,0,0,.8), 0 0 .86px rgba(0,0,0,.65);
+  text-shadow: -.64px -.64px .43px rgba(0,0,0,.6), .64px -.64px .43px rgba(0,0,0,.6), -.64px .64px .43px rgba(0,0,0,.6),
+    .64px .64px .43px rgba(0,0,0,.6), 0 0 .86px rgba(0,0,0,.65);
 }
 /* 0.9252 : lignes d'échéances = MÊME teinte que les boutons de catégories (gauche).
    Les deux reçoivent la couleur de la catégorie × ATTENUATION_PASTILLE (.58) en style inline
    (app.js) — réglage unique, donc liés. Mais .agenda-item::before (background: inherit,
    prévu pour le mode gris) doublait ce fond en mode couleur (≈ .82 d'opacité) : supprimé. */
 html:not(.mode-gris) .agenda-item::before { background: none; }
+/* 0.9254 : opacité du cœur des contours — titres d'échéances + catégories 60 %, dates 45 % (halos inchangés 65 %). */
