@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9210';
+const APP_VERSION = '0.9212';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -6208,6 +6208,8 @@ brancherBarreFormat('#nc-fmt-group', '#nc-content', '#nc-text-colors', '#nc-colo
 activerClicDansLeVide($('#nc-content'));
 activerClicDansLeVide($('#dns-content'));
 protegerBlocsCode($('#nc-content'));
+brancherVerifCodeEnDirect($('#nc-content'));
+brancherVerifCodeEnDirect($('#dns-content'));
 protegerBlocsCode($('#dns-content'));
 
 /* 0.9185 : Retour arrière en début de ligne juste après un bloc de code
@@ -9468,15 +9470,77 @@ function colorerBlocsCode(root) {
     code.dataset.colore = '1';
     boite.dataset.langue = res.language;
     boite.dataset.langueNom = NOMS_LANGUES_CODE[res.language] || res.language;
-    const err = verifierCode(texte, res.language);
-    if (err) {
-      boite.dataset.erreur = err.msg;
-      boite.title = 'Erreur probable : ' + err.msg;
-      // 0.9210 : surligne l'endroit en cause dans le code.
-      const cible = enLigne ? code.querySelector('.hl-corps') : code;
-      if (err.debut2 != null) surlignerErreurCode(cible, err.debut2, err.debut2 + 1);
-      if (err.debut != null) surlignerErreurCode(cible, err.debut, err.fin);
-    }
+    verifierEtSurligner(boite);
+  });
+}
+
+/* 0.9211 : vérification + surlignage d'un bloc déjà coloré (boite = <pre> ou
+   <code> en ligne portant data-langue). Rejouée PENDANT la saisie (voir
+   brancherVerifCodeEnDirect) : le surlignage passe par l'API CSS Custom
+   Highlight (aucune modification du DOM → curseur et texte intacts). Les
+   positions sont calculées sur le texte RÉEL des nœuds (U+200B remplacés
+   par une espace, même longueur). */
+const SURLIGNAGES_CODE = new Map(); // boite → [Range]
+function textesDuCode(el) {
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+    acceptNode: (t) => (t.parentElement && t.parentElement.closest('.code-copy-btn') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  const r = [];
+  for (let t = w.nextNode(); t; t = w.nextNode()) r.push(t);
+  return r;
+}
+function rangeCode(noeuds, debut, fin) {
+  let pos = 0;
+  let r = null;
+  for (const t of noeuds) {
+    const a = pos;
+    const b = pos + t.data.length;
+    pos = b;
+    if (!r && debut >= a && debut < b) { r = document.createRange(); r.setStart(t, debut - a); }
+    if (r && fin <= b) { r.setEnd(t, Math.max(0, fin - a)); return r; }
+  }
+  if (r) { const t = noeuds[noeuds.length - 1]; r.setEnd(t, t.data.length); }
+  return r;
+}
+function majSurlignagesCode() {
+  if (typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight === 'undefined') return;
+  const tous = [];
+  for (const [boite, ranges] of SURLIGNAGES_CODE) {
+    if (!boite.isConnected) { SURLIGNAGES_CODE.delete(boite); continue; }
+    tous.push(...ranges);
+  }
+  CSS.highlights.set('code-erreur', new Highlight(...tous));
+}
+function verifierEtSurligner(boite) {
+  const langue = boite.dataset.langue;
+  if (!langue) return;
+  const cible = boite.tagName === 'PRE' ? (boite.querySelector(':scope > code') || boite) : boite;
+  const noeuds = textesDuCode(cible);
+  const texte = noeuds.map((t) => t.data).join('').replace(/\u200b/g, ' ');
+  const err = texte.trim() ? verifierCode(texte, langue) : null;
+  if (err) {
+    boite.dataset.erreur = err.msg;
+    boite.title = 'Erreur probable : ' + err.msg;
+  } else {
+    delete boite.dataset.erreur;
+    boite.removeAttribute('title');
+  }
+  const ranges = [];
+  if (err && err.debut != null) { const r = rangeCode(noeuds, err.debut, err.fin); if (r) ranges.push(r); }
+  if (err && err.debut2 != null) { const r = rangeCode(noeuds, err.debut2, err.debut2 + 1); if (r) ranges.push(r); }
+  if (ranges.length) SURLIGNAGES_CODE.set(boite, ranges); else SURLIGNAGES_CODE.delete(boite);
+  majSurlignagesCode();
+}
+/* Pendant la saisie dans un éditeur : re-vérifie les blocs de code (pause de 400 ms). */
+function brancherVerifCodeEnDirect(zone) {
+  if (!zone) return;
+  let t = null;
+  zone.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      zone.querySelectorAll('pre.note-code-block[data-langue], code.note-code-inline[data-langue]').forEach(verifierEtSurligner);
+      majSurlignagesCode();
+    }, 400);
   });
 }
 
@@ -9524,31 +9588,6 @@ function verifierCode(texte, langue) {
   }
   return equilibreCode(texte, langue);
 }
-/* Entoure les caractères [debut, fin[ du texte de `el` d'un <mark class="code-erreur">,
-   à travers les <span> de la coloration (découpe des nœuds texte). */
-function surlignerErreurCode(el, debut, fin) {
-  if (!el || debut == null || fin == null || fin <= debut) return;
-  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  const morceaux = [];
-  let pos = 0;
-  for (let t = w.nextNode(); t; t = w.nextNode()) {
-    const a = pos;
-    const b = pos + t.data.length;
-    pos = b;
-    if (b <= debut || a >= fin) continue;
-    morceaux.push([t, Math.max(debut, a) - a, Math.min(fin, b) - a]);
-  }
-  for (const [t, x, y] of morceaux) {
-    let n = t;
-    if (x > 0) n = n.splitText(x);
-    if (y - x < n.data.length) n.splitText(y - x);
-    const mk = document.createElement('mark');
-    mk.className = 'code-erreur';
-    n.replaceWith(mk);
-    mk.appendChild(n);
-  }
-}
-
 function equilibreCode(texte, langue) {
   const comDiese = /^(powershell|commande|bash|shell|python|yaml|ruby|dockerfile|nginx|apache|ini)$/.test(langue);
   const comSlash = /^(javascript|typescript|css|scss|csharp|java|go|rust|cpp|c|php|kotlin)$/.test(langue);
@@ -9563,6 +9602,27 @@ function equilibreCode(texte, langue) {
       if (langue === 'powershell' && texte[i - 1] === '<') continue;
       while (i < texte.length && texte[i] !== '\n') i++;
       i--; continue;
+    }
+    // PowerShell : here-string @' … '@ / @" … "@. Son contenu est très souvent un
+    // script : on le vérifie à part (positions décalées), puis on le saute.
+    if (langue === 'powershell' && ch === '@' && (texte[i + 1] === "'" || texte[i + 1] === '"') && /^[ \t]*\r?\n/.test(texte.slice(i + 2))) {
+      const q = texte[i + 1];
+      const re = new RegExp('\\n[ \\t]*' + q + '@', 'g');
+      re.lastIndex = i + 2;
+      const m = re.exec(texte);
+      if (!m) return { msg: `here-string @${q} non fermée (ligne ${ligne})`, debut: i, fin: i + 2 };
+      const debutInt = texte.indexOf('\n', i) + 1;
+      const interieur = texte.slice(debutInt, m.index);
+      const e = equilibreCode(interieur, 'powershell');
+      if (e) {
+        const lignesAvant = (texte.slice(0, debutInt).match(/\n/g) || []).length;
+        const decale = (x) => (x == null ? x : x + debutInt);
+        return { msg: e.msg.replace(/ligne (\d+)/g, (_, n) => `ligne ${Number(n) + lignesAvant}`) + ' (dans la here-string)',
+          debut: decale(e.debut), fin: decale(e.fin), debut2: decale(e.debut2) };
+      }
+      ligne += (texte.slice(i, m.index + m[0].length).match(/\n/g) || []).length;
+      i = m.index + m[0].length - 1;
+      continue;
     }
     if (comSlash && ch === '/' && texte[i + 1] === '/') { while (i < texte.length && texte[i] !== '\n') i++; i--; continue; }
     if (comSlash && ch === '/' && texte[i + 1] === '*') { const f = texte.indexOf('*/', i + 2); if (f < 0) return { msg: `commentaire /* non fermé (ligne ${ligne})`, debut: i, fin: i + 2 }; ligne += (texte.slice(i, f).match(/\n/g) || []).length; i = f + 1; continue; }

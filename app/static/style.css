@@ -5428,7 +5428,7 @@ pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-n
 
 /* 0.9200 : tailles harmonisées (demande) — corps des notasks 14px (cartes, composeur,
    édition rapide, lignes à cocher), titres 16px (cartes et éditeurs). */
-.note h3, .title-in, #dlg-note-simple .dns-title-in { font-size: 1rem; }
+.note h3, .title-in, #dlg-note-simple .dns-title-in { font-size: .875rem; } /* 0.9212 : 14px */
 .note .body, .note ul.check li, .nc-content-editable, .dns-content-editable { font-size: .75rem; } /* 0.9202 : 12px (essai) */
 
 /* 0.9205 : bouton « affichage compact » = œil rond, ouvert (tout voir) /
@@ -5472,9 +5472,8 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
   user-select: none; pointer-events: none;
 }
 
-/* 0.9210 : endroit en cause, surligné dans le code. */
-mark.code-erreur {
-  background: rgba(231, 72, 86, .35); color: #fff;
-  border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 138, 138, .9);
-  text-decoration: underline wavy #ff8a8a; text-underline-offset: 3px;
+/* 0.9211 : endroit en cause, surligné via l'API CSS Custom Highlight (verifierEtSurligner). */
+::highlight(code-erreur) {
+  background-color: rgba(231, 72, 86, .45); color: #fff;
+  text-decoration: underline wavy #ff8a8a;
 }
