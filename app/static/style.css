@@ -5661,3 +5661,5 @@ html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; op
 }
 /* 0.9270 : boutons de repli (gauche/droite) en jaune notask. */
 .drawer-mini-btn { color: var(--spoon-jaune); }
+/* 0.9271 : bouton de repli de droite (échéances) en bleu notask. */
+.drawer-mini-btn.agenda-mini-btn { color: var(--spoon-bleu); }
