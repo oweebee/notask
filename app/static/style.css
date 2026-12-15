@@ -151,9 +151,7 @@ html.mode-gris #dlg-note-simple .dns-card { background: #3d3d3d !important; }
 /* 0.9176 : fond de page noir. */
 html.mode-gris body, html.mode-gris header.topbar { background: #000 !important; }
 /* 0.9175 : liseré blanc 1 px (outline intérieur, sans décalage de mise en page). */
-html.mode-gris .notes-grid > .note,
-html.mode-gris #labels-list .label-item:not(.active),
-html.mode-gris .agenda-col .agenda-item,
+/* 0.9219 : remplacé par le contour noir lissé (fin de fichier), sauf boutons du haut. */
 html.mode-gris header.topbar button { outline: 1px solid var(--md-outline-variant); outline-offset: -1px; }
 
 :root {
@@ -5501,9 +5499,9 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
     1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65);
 }
 
-/* 0.9218 : ESSAI TEMPORAIRE (demande) — même liseré qu'en noir et blanc, en mode couleur
-   (cartes, catégories, échéances, boutons du haut). */
-.notes-grid > .note,
+/* 0.9220 : contour BLANC lissé (même forme que celui, noir, des titres) autour des cartes,
+   des catégories et des lignes d'échéances — dans les deux thèmes. */
+.notes-grid > .note { box-shadow: 0 0 1.6px 1px rgba(255,255,255,.65), 0 0 3px rgba(255,255,255,.65), var(--elev-1); }
+.notes-grid > .note:hover, .notes-grid > .note:focus-within { box-shadow: 0 0 1.6px 1px rgba(255,255,255,.65), 0 0 3px rgba(255,255,255,.65), var(--elev-2); }
 #labels-list .label-item:not(.active),
-.agenda-col .agenda-item,
-header.topbar button { outline: 1px solid var(--md-outline-variant); outline-offset: -1px; }
+.agenda-col .agenda-item { box-shadow: 0 0 1.6px 1px rgba(255,255,255,.65), 0 0 3px rgba(255,255,255,.65); }
