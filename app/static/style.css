@@ -5500,3 +5500,10 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
   text-shadow: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65),
     1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65);
 }
+
+/* 0.9218 : ESSAI TEMPORAIRE (demande) — même liseré qu'en noir et blanc, en mode couleur
+   (cartes, catégories, échéances, boutons du haut). */
+.notes-grid > .note,
+#labels-list .label-item:not(.active),
+.agenda-col .agenda-item,
+header.topbar button { outline: 1px solid var(--md-outline-variant); outline-offset: -1px; }
