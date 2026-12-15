@@ -5603,3 +5603,6 @@ html:not(.mode-gris) .agenda-item::before { background: none; }
 /* 0.9264 : noms des catégories (gauche) en blanc pur opaque — mode couleur
    (en noir et blanc ils restent à la couleur de leur catégorie). */
 html:not(.mode-gris) #labels-list .label-item .label { color: #fff; }
+/* 0.9265 : titres et dates des lignes d'échéances (droite) en blanc pur opaque — mode couleur. */
+html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-text,
+html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; opacity: 1; }
