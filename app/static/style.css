@@ -5576,3 +5576,12 @@ html.mode-gris .agenda-col .agenda-item .agenda-item-text { font-weight: 700; }
    prévu pour le mode gris) doublait ce fond en mode couleur (≈ .82 d'opacité) : supprimé. */
 html:not(.mode-gris) .agenda-item::before { background: none; }
 /* 0.9254 : opacité du cœur des contours — titres d'échéances + catégories 60 %, dates 45 % (halos inchangés 65 %). */
+/* 0.9255 : boutons du menu de gauche (navigation + catégories) et lignes d'échéances à droite :
+   carrés arrondis avec le MÊME rayon que les cartes de notasks (--shape-sm), côté libre seulement
+   (le côté collé au bord de l'écran reste droit). */
+.drawer-item { border-radius: 0 var(--shape-sm) var(--shape-sm) 0; }
+.agenda-col .agenda-item { border-radius: var(--shape-sm) 0 0 var(--shape-sm); }
+/* 0.9256 : bulles de catégories (cartes, éditeurs) et boutons Options / Outils : carrés arrondis
+   (8px sur les petites bulles, sinon elles redeviendraient des pilules ; 12px = cartes sur les boutons). */
+.label-chip { border-radius: var(--shape-xs); }
+.top-entry { border-radius: var(--shape-sm); }
