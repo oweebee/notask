@@ -8,6 +8,7 @@ from app.models import (
     LoginRequest,
     PasswordChange,
     Token,
+    UiPrefsIn,
     User,
     UserCreate,
     UserPublic,
@@ -77,6 +78,24 @@ def login(payload: LoginRequest, session: Session = Depends(get_session)):
 
 @router.get("/me", response_model=UserPublic)
 def me(user: User = Depends(get_current_user)):
+    return user
+
+
+@router.put("/ui", response_model=UserPublic)
+def maj_preferences_ui(
+    payload: UiPrefsIn,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    """Préférences d'affichage du compte (0.9201) : suivent l'utilisateur sur
+    tous ses appareils. Seuls les champs envoyés sont modifiés."""
+    if payload.ui_gris is not None:
+        user.ui_gris = payload.ui_gris
+    if payload.ui_compact is not None:
+        user.ui_compact = payload.ui_compact
+    session.add(user)
+    session.commit()
+    session.refresh(user)
     return user
 
 

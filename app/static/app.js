@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9200';
+const APP_VERSION = '0.9201';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -183,6 +183,45 @@ function chargerModeGris() {
   return appliquerModeGris(actif);
 }
 chargerModeGris();
+
+/* 0.9201 : affichage compact de l'accueil (titre + icône + description
+   seulement), html.mode-compact. Même schéma que le mode gris : appliqué
+   dès le chargement depuis localStorage (pas de flash), puis aligné sur la
+   préférence du COMPTE (serveur, User.ui_compact / ui_gris) à l'entrée dans
+   l'appli — elle suit l'utilisateur sur tous ses appareils. */
+const COMPACT_KEY = 'notask_compact';
+function appliquerCompact(actif) {
+  document.documentElement.classList.toggle('mode-compact', actif);
+  const btn = document.getElementById('btn-compact');
+  if (btn) {
+    btn.classList.toggle('actif', actif);
+    btn.title = actif ? 'Affichage complet des notasks' : 'Affichage compact (titres seulement)';
+    btn.setAttribute('aria-pressed', actif ? 'true' : 'false');
+  }
+  return actif;
+}
+(() => {
+  let actif = false;
+  try { actif = localStorage.getItem(COMPACT_KEY) === '1'; } catch { /* stockage refusé */ }
+  appliquerCompact(actif);
+})();
+function appliquerPrefsCompte(u) {
+  if (!u) return;
+  if (typeof u.ui_gris === 'boolean') {
+    appliquerModeGris(u.ui_gris);
+    try { localStorage.setItem(GRAY_MODE_KEY, u.ui_gris ? '1' : '0'); } catch { /* */ }
+  }
+  if (typeof u.ui_compact === 'boolean') {
+    appliquerCompact(u.ui_compact);
+    try { localStorage.setItem(COMPACT_KEY, u.ui_compact ? '1' : '0'); } catch { /* */ }
+  }
+}
+async function enregistrerPrefsCompte(champs) {
+  try {
+    const u = await api('/auth/ui', { method: 'PUT', body: champs });
+    if (state.user && u) Object.assign(state.user, { ui_gris: u.ui_gris, ui_compact: u.ui_compact });
+  } catch (e) { /* hors ligne : la bascule reste locale jusqu'au prochain clic */ }
+}
 /* 24 teintes = deux rangées pleines de 12 dans le sélecteur. Trois listes à
    garder synchronisées : celle-ci, LABEL_COLOR_HEX juste en dessous, les
    classes .c-* de style.css, et l'ensemble COLORS de app/routers/notes.py
@@ -2755,6 +2794,7 @@ function renderWho(nom) {
 let notaskDemandeeParUrl = null;
 
 function enterApp() {
+  appliquerPrefsCompte(state.user);
   show('screen-app');
   renderWho(state.user.username);
   $('#tab-admin').hidden = !state.user.is_admin;
@@ -3081,6 +3121,14 @@ $('#btn-mode-gris').addEventListener('click', () => {
   const actif = !document.documentElement.classList.contains('mode-gris');
   appliquerModeGris(actif);
   try { localStorage.setItem(GRAY_MODE_KEY, actif ? '1' : '0'); } catch { /* stockage refusé : reste actif pour la session */ }
+  enregistrerPrefsCompte({ ui_gris: actif });
+});
+
+$('#btn-compact')?.addEventListener('click', () => {
+  const actif = !document.documentElement.classList.contains('mode-compact');
+  appliquerCompact(actif);
+  try { localStorage.setItem(COMPACT_KEY, actif ? '1' : '0'); } catch { /* */ }
+  enregistrerPrefsCompte({ ui_compact: actif });
 });
 
 $('#btn-profil').addEventListener('click', () => {

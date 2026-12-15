@@ -155,6 +155,15 @@ class User(SQLModel, table=True):
     enc_salt: Optional[str] = Field(default=None, max_length=64)
     wrapped_dek: Optional[str] = Field(default=None, max_length=500)
     created_at: datetime = Field(default_factory=utcnow)
+    # Préférences d'affichage suivies par le compte (0.9201), EN CLAIR :
+    # simples bascules d'interface, aucun contenu de note.
+    ui_gris: bool = False      # thème noir et blanc
+    ui_compact: bool = False   # accueil : titre + icône + description seulement
+
+
+class UiPrefsIn(SQLModel):
+    ui_gris: Optional[bool] = None
+    ui_compact: Optional[bool] = None
 
 
 class UserPublic(SQLModel):
@@ -166,6 +175,8 @@ class UserPublic(SQLModel):
     enc_salt: Optional[str] = None
     wrapped_dek: Optional[str] = None
     created_at: datetime
+    ui_gris: bool = False
+    ui_compact: bool = False
 
 
 class EncKeyIn(SQLModel):

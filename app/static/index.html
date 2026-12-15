@@ -17,7 +17,7 @@
      texte au chargement. -->
 <link rel="preload" href="/static/fonts/Px437_IBM_VGA_8x16.ttf" as="font" type="font/ttf" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=2.9200">
+<link rel="stylesheet" href="/static/style.css?v=2.9201">
 
 <!-- PWA : installabilité (manifest) + couleurs de barre système, cohérentes
      avec --md-surface en CSS (#141218). apple-touch-icon pointe vers un
@@ -103,6 +103,10 @@
     <button class="mode-gris-btn" id="btn-mode-gris" type="button" aria-label="Niveaux de gris" title="Basculer en niveaux de gris">
       <span class="mgb-half mgb-couleur"><span class="mgb-quart mgb-bleu"></span><span class="mgb-quart mgb-jaune"></span></span>
       <span class="mgb-half mgb-gris"><span class="mgb-quart mgb-gris1"></span><span class="mgb-quart mgb-gris2"></span></span>
+    </button>
+    <!-- 0.9201 : affichage compact de l'accueil (titre + icône + description). -->
+    <button class="compact-btn" id="btn-compact" type="button" aria-label="Affichage compact" aria-pressed="false" title="Affichage compact (titres seulement)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path class="cmp-lignes" d="M8 13.2h8M8 16.6h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     </button>
     <button class="top-entry top-entry-yellow" id="btn-profil" type="button">Options</button>
     <button class="top-entry top-entry-blue" id="btn-outils" type="button">Outils</button>
@@ -873,6 +877,6 @@
 </dialog>
 
 <script src="/static/vendor/highlight.min.js?v=11.12.0"></script>
-<script src="/static/app.js?v=0.9200"></script>
+<script src="/static/app.js?v=0.9201"></script>
 </body>
 </html>

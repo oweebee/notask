@@ -350,3 +350,16 @@ def test_terminees_gardees_7_jours_dans_notasks_prevues():
     client.patch(f"/api/tasks/item/{item_id}", json={"done": False}, headers=auth(t))
     with Session(engine) as s:
         assert s.get(NoteItem, item_id).checked_at is None
+
+
+def test_preferences_ui_compte():
+    tok = client.post("/api/auth/login", json=ADMIN).json()["access_token"]
+    me = client.get("/api/auth/me", headers=auth(tok)).json()
+    assert me["ui_gris"] is False and me["ui_compact"] is False
+    r = client.put("/api/auth/ui", json={"ui_compact": True}, headers=auth(tok))
+    assert r.status_code == 200 and r.json()["ui_compact"] is True and r.json()["ui_gris"] is False
+    r = client.put("/api/auth/ui", json={"ui_gris": True}, headers=auth(tok))
+    assert r.json()["ui_compact"] is True and r.json()["ui_gris"] is True
+    me = client.get("/api/auth/me", headers=auth(tok)).json()
+    assert me["ui_compact"] is True and me["ui_gris"] is True
+    assert client.put("/api/auth/ui", json={"ui_compact": False}).status_code == 401

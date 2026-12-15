@@ -18,7 +18,7 @@
 
 /* En-tête : logo (cuillères) et titre "notask" restent en couleur ; le
    reste (pseudo, bouton bascule, Options, Outils) grisé directement. */
-html.mode-gris header.topbar > *:not(.logo):not(.brand):not(#btn-mode-gris):not(#btn-profil):not(#btn-outils) { filter: grayscale(1); }
+html.mode-gris header.topbar > *:not(.logo):not(.brand):not(#btn-mode-gris):not(#btn-profil):not(#btn-outils):not(#btn-compact) { filter: grayscale(1); }
 
 /* Menu latéral : icônes SVG des entrées (Notasks, Prévues, Favoris,
    Archives, Corbeille) restent en couleur ; leur texte, les libellés et
@@ -5429,3 +5429,22 @@ pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-n
    édition rapide, lignes à cocher), titres 16px (cartes et éditeurs). */
 .note h3, .title-in, #dlg-note-simple .dns-title-in { font-size: 1rem; }
 .note .body, .note ul.check li, .nc-content-editable, .dns-content-editable { font-size: .875rem; }
+
+/* 0.9201 : bouton « affichage compact » (à côté du bouton noir et blanc). */
+.compact-btn {
+  flex: none; width: 1.6rem; height: 1.6rem; padding: 0; margin-left: .35rem;
+  display: grid; place-items: center;
+  border: none; border-radius: 50%; background: none; cursor: pointer;
+  color: var(--spoon-jaune);
+  transition: color .18s, transform .18s;
+}
+.compact-btn:hover { transform: scale(1.1); }
+.compact-btn svg { width: 100%; height: 100%; display: block; }
+.compact-btn .cmp-lignes { transition: opacity .18s; }
+.compact-btn.actif { color: var(--spoon-bleu); }
+.compact-btn.actif .cmp-lignes { opacity: .2; }
+/* Accueil compact : le CORPS de la notask est masqué (texte, lignes à cocher,
+   terminal des notasks masquées, pièces jointes). Restent : titre/icône,
+   description, échéance, catégories et les boutons de survol.
+   Une notask SANS titre ni icône garde son contenu (sinon carte vide). */
+html.mode-compact #notes-grid > .note:not(.search-hit):has(> .note-title-row) > :is(.body, ul.check, .term-slot, .note-attachments, .note-attach-files) { display: none !important; }
