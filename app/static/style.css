@@ -5654,3 +5654,10 @@ html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; op
   html.agenda-mini .agenda-col .agenda-item { padding: 4px 0; justify-content: center; min-height: 0; }
   html.agenda-mini .agenda-col .agenda-empty { display: none; }
 }
+/* 0.9269 : place réservée sous le bouton de repli (il chevauchait « notasks »). */
+@media (min-width: 861px) {
+  .drawer-notes-group { padding-top: 1.6rem; }
+  .agenda-col { padding-top: 2rem; }
+}
+/* 0.9270 : boutons de repli (gauche/droite) en jaune notask. */
+.drawer-mini-btn { color: var(--spoon-jaune); }
