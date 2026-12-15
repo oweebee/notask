@@ -5564,3 +5564,9 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
    14px, demi-gras ; gras en noir et blanc. */
 .agenda-col .agenda-item .agenda-item-text { font-size: .875rem; font-weight: 500; }
 html.mode-gris .agenda-col .agenda-item .agenda-item-text { font-weight: 700; }
+/* 0.9250 : titres des lignes d'échéances en 12px ; contour réduit en proportion (×12/14). */
+.agenda-col .agenda-item .agenda-item-text {
+  font-size: .75rem;
+  text-shadow: -.64px -.64px .43px rgba(0,0,0,.8), .64px -.64px .43px rgba(0,0,0,.8), -.64px .64px .43px rgba(0,0,0,.8),
+    .64px .64px .43px rgba(0,0,0,.8), 0 0 .86px rgba(0,0,0,.65);
+}
