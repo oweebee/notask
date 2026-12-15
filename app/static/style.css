@@ -5509,3 +5509,23 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
    marge intérieure de 3px à gauche ; à droite les lignes restent collées au bord
    (choix de design), le contour n'y est pas tracé. */
 .agenda-col { padding-left: 4px; }
+/* 0.9223 : même contour noir lissé que les titres de notasks sur les titres de groupes d'échéances. */
+.agenda-col .agenda-group > h2, #view-tasks .agenda-group > h2 {
+  text-shadow: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65),
+    1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65);
+}
+/* 0.9224 : même contour blanc lissé (~2px) autour des événements de Calendritasks
+   (pastilles du mois, blocs Semaine/Jour, barres multi-jours, lignes de la vue Liste,
+   lignes du Kanban) ; les marqueurs « en retard » / agenda Google sont conservés. */
+.cal-chip:not(.cal-seg-vide), .cal-ev, .cal-row, #view-tasks .agenda-item { box-shadow: 0 0 1px 1px rgba(255,255,255,.65), 0 0 2px rgba(255,255,255,.65); }
+.cal-chip.late, .cal-ev.late { box-shadow: inset 3px 0 0 var(--md-error), 0 0 1px 1px rgba(255,255,255,.65), 0 0 2px rgba(255,255,255,.65); }
+.cal-chip.gcal, .cal-ev.gcal { box-shadow: inset 3px 0 0 var(--gcal), 0 0 1px 1px rgba(255,255,255,.65), 0 0 2px rgba(255,255,255,.65); }
+.cal-row:focus-visible { box-shadow: 0 0 0 2px var(--md-primary); }
+/* 0.9225 : contour blanc lissé autour des cases de jour (vue Mois) et des blocs de jour (vue Liste). */
+.cal-grid .cal-day, .cal-list-day { box-shadow: 0 0 1px 1px rgba(255,255,255,.65), 0 0 2px rgba(255,255,255,.65); }
+/* 0.9226 : le jour d'aujourd'hui garde un contour DORÉ (jaune cuillère), même forme. */
+.cal-grid .cal-day.today, .cal-list-day.today {
+  box-shadow: 0 0 1px 1px rgba(var(--spoon-jaune-rgb), .85), 0 0 2px rgba(var(--spoon-jaune-rgb), .85);
+}
+/* 0.9227 : jours du mois précédent / suivant (vue Mois) : même liseré blanc, en POINTILLÉS. */
+.cal-grid .cal-day.hors-mois { box-shadow: none; outline: 2px dotted rgba(255, 255, 255, .65); outline-offset: -1px; }
