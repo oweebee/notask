@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9271';
+const APP_VERSION = '0.9272';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -250,6 +250,32 @@ document.getElementById('btn-agenda-mini')?.addEventListener('click', () => {
   const actif = appliquerAgendaMini(!document.documentElement.classList.contains('agenda-mini'));
   try { localStorage.setItem(AGENDA_MINI_KEY, actif ? '1' : '0'); } catch { /* */ }
   setTimeout(() => { if (typeof layoutMosaic === 'function') layoutMosaic(); }, 30);
+});
+
+/* 0.9272 : notask ouverte élargie ×1.5 (bouton dans le coin haut-droit de la
+   fenêtre d'édition), mémorisé par navigateur. */
+const NOTE_LARGE_KEY = 'notask_note_large';
+function appliquerNoteLarge(actif) {
+  document.getElementById('dlg-note-simple')?.classList.toggle('note-large', actif);
+  const b = document.getElementById('dns-elargir');
+  if (b) {
+    const t = actif ? 'Largeur normale' : 'Élargir la notask (×1,5)';
+    b.title = t;
+    b.setAttribute('aria-label', t);
+    b.classList.toggle('actif', actif);
+  }
+  return actif;
+}
+(() => {
+  let actif = false;
+  try { actif = localStorage.getItem(NOTE_LARGE_KEY) === '1'; } catch { /* */ }
+  appliquerNoteLarge(actif);
+})();
+document.getElementById('dns-elargir')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const dlg = document.getElementById('dlg-note-simple');
+  const actif = appliquerNoteLarge(!(dlg && dlg.classList.contains('note-large')));
+  try { localStorage.setItem(NOTE_LARGE_KEY, actif ? '1' : '0'); } catch { /* */ }
 });
 
 function appliquerPrefsCompte(u) {

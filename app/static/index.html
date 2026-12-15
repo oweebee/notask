@@ -17,7 +17,7 @@
      texte au chargement. -->
 <link rel="preload" href="/static/fonts/Px437_IBM_VGA_8x16.ttf" as="font" type="font/ttf" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=2.9271">
+<link rel="stylesheet" href="/static/style.css?v=2.9272">
 
 <!-- PWA : installabilité (manifest) + couleurs de barre système, cohérentes
      avec --md-surface en CSS (#141218). apple-touch-icon pointe vers un
@@ -424,6 +424,10 @@
      enregistre. -->
 <dialog id="dlg-note-simple">
   <div class="dns-card">
+    <!-- 0.9272 : bascule largeur ×1.5 de la notask ouverte. -->
+    <button type="button" class="dns-elargir-btn" id="dns-elargir" aria-label="Élargir la notask" title="Élargir la notask (×1,5)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl-ext" d="M4 12h5M4 12l2.5-2.5M4 12l2.5 2.5M20 12h-5M20 12l-2.5-2.5M20 12l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="fl-int" d="M4 12h5M9 12l-2.5-2.5M9 12l-2.5 2.5M20 12h-5M15 12l2.5-2.5M15 12l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 6v12M12.5 6v12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></svg>
+    </button>
     <div class="title-row">
       <button type="button" class="icon-pick-btn" id="dns-icon-btn" aria-label="Choisir une icône"></button>
       <input id="dns-title" class="dns-title-in" placeholder="Titre">
@@ -888,6 +892,6 @@
 </dialog>
 
 <script src="/static/vendor/highlight.min.js?v=11.12.0"></script>
-<script src="/static/app.js?v=0.9271"></script>
+<script src="/static/app.js?v=0.9272"></script>
 </body>
 </html>

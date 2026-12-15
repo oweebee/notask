@@ -5663,3 +5663,20 @@ html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; op
 .drawer-mini-btn { color: var(--spoon-jaune); }
 /* 0.9271 : bouton de repli de droite (échéances) en bleu notask. */
 .drawer-mini-btn.agenda-mini-btn { color: var(--spoon-bleu); }
+
+/* 0.9272 : bouton « élargir » (coin haut-droit, à l'intérieur de la notask ouverte) + largeur ×1.5. */
+.dns-card { position: relative; }
+.dns-elargir-btn {
+  position: absolute; top: .7rem; right: .7rem; z-index: 2;
+  width: 28px; height: 28px; padding: 4px; display: grid; place-items: center;
+  border: none; border-radius: var(--shape-xs); cursor: pointer;
+  background: rgba(0, 0, 0, .18); color: var(--md-on-surface); opacity: .55;
+  transition: opacity .2s, background .2s;
+}
+.dns-elargir-btn:hover { opacity: 1; background: rgba(0, 0, 0, .3); }
+.dns-elargir-btn svg { width: 100%; height: 100%; display: block; }
+.dns-elargir-btn .fl-ext, .dns-elargir-btn .fl-int { transition: opacity .2s; }
+.dns-elargir-btn .fl-int, .dns-elargir-btn.actif .fl-ext { opacity: 0; }
+.dns-elargir-btn.actif .fl-int { opacity: 1; }
+#dlg-note-simple .title-row { padding-right: 2.25rem; }
+#dlg-note-simple.note-large { width: min(828px, 96vw); max-width: 96vw; }
