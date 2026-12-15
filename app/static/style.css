@@ -5457,3 +5457,17 @@ pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-n
    description, échéance, catégories et les boutons de survol.
    Une notask SANS titre ni icône garde son contenu (sinon carte vide). */
 html.mode-compact #notes-grid > .note:not(.search-hit):has(> .note-title-row) > :is(.body, ul.check, .term-slot, .note-attachments, .note-attach-files) { display: none !important; }
+
+/* 0.9209 : erreur de syntaxe probable (verifierCode) → bulle rouge EN BAS du bloc ;
+   l'étiquette du langage, en haut, ne change pas. */
+pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::after {
+  content: "⚠  " attr(data-erreur);
+  display: table; clear: both;
+  margin: .45rem 0 -.125rem;
+  padding: .05rem .5rem;
+  border-radius: var(--shape-full, 999px);
+  font: 600 .625rem/1.5 Roboto, system-ui, sans-serif;
+  letter-spacing: .02em;
+  color: #ff8a8a; background: rgba(231, 72, 86, .15); border: 1px solid rgba(231, 72, 86, .6);
+  user-select: none; pointer-events: none;
+}

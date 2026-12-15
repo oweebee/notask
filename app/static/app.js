@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9207';
+const APP_VERSION = '0.9209';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -9437,7 +9437,13 @@ function colorerBlocsCode(root) {
       // Indices nets : PowerShell ($env:, Verbe-Nom, .exe, .ps1) / cmd (%VAR%, @echo off, /x, set/goto/rem).
       const indicesPs = /\$env:|\b[A-Z][a-z]+-[A-Z][A-Za-z]+\b|\.exe\b|\.ps1\b|\bWrite-Host\b/.test(texte);
       const indicesCmd = !indicesPs && /%\w+%|@echo\s+off|(^|\s)\/[a-z?]{1,3}\b|^\s*(set|goto|call|rem)\s/im.test(texte);
-      if (indicesPs) {
+      // 0.9208 : un bloc qui commence par { ou [ et finit par } ou ] = JSON (même invalide,
+      // pour que la vérification le signale).
+      const resembleJson = /^\s*[[{][\s\S]*[\]}]\s*$/.test(texte) && /"\s*:/.test(texte);
+      if (resembleJson) {
+        res = hljs.highlight(texte, { language: 'json', ignoreIllegals: true });
+        res.language = 'json';
+      } else if (indicesPs) {
         res = hljs.highlight(texte, { language: 'powershell', ignoreIllegals: true });
         res.language = 'powershell';
       } else if (indicesCmd && !(auto && auto.language === 'bash' && auto.relevance >= 5)) {
@@ -9462,7 +9468,77 @@ function colorerBlocsCode(root) {
     code.dataset.colore = '1';
     boite.dataset.langue = res.language;
     boite.dataset.langueNom = NOMS_LANGUES_CODE[res.language] || res.language;
+    const err = verifierCode(texte, res.language);
+    if (err) { boite.dataset.erreur = err; boite.title = 'Erreur probable : ' + err; }
   });
+}
+
+/* 0.9208 : vérification de syntaxe, SANS rien exécuter, dans le navigateur.
+   - JSON : JSON.parse ; HTML/XML : DOMParser (XML seulement, HTML tolère tout) ;
+   - JavaScript : new Function(code) COMPILE sans exécuter (jamais appelée) ;
+   - autres langages : parenthèses / crochets / accolades et guillemets
+     équilibrés (chaînes et commentaires ignorés).
+   Renvoie un court message, ou null si rien de suspect. */
+function verifierCode(texte, langue) {
+  try {
+    if (langue === 'json') { JSON.parse(texte); return null; }
+    if (langue === 'xml' && /^\s*<\?xml|^\s*<[a-z][\w:-]*[^>]*xmlns/i.test(texte)) {
+      const doc = new DOMParser().parseFromString(texte, 'application/xml');
+      const pe = doc.querySelector('parsererror');
+      return pe ? 'XML invalide' : null;
+    }
+    if ((langue === 'javascript') && !/^\s*(import|export)\s/m.test(texte) && !/\bawait\b/.test(texte)) {
+      // eslint-disable-next-line no-new-func
+      new Function(texte);
+      return null;
+    }
+  } catch (e) {
+    // Messages du navigateur en anglais et variables d'un navigateur à l'autre : message court.
+    return langue === 'json' ? 'JSON invalide' : 'syntaxe JavaScript invalide';
+  }
+  return equilibreCode(texte, langue);
+}
+function equilibreCode(texte, langue) {
+  const comDiese = /^(powershell|commande|bash|shell|python|yaml|ruby|dockerfile|nginx|apache|ini)$/.test(langue);
+  const comSlash = /^(javascript|typescript|css|scss|csharp|java|go|rust|cpp|c|php|kotlin)$/.test(langue);
+  if (langue === 'dos' || langue === 'markdown' || langue === 'diff' || langue === 'xml') return null;
+  const pile = [];
+  const paires = { ')': '(', ']': '[', '}': '{' };
+  let ligne = 1;
+  for (let i = 0; i < texte.length; i++) {
+    const ch = texte[i];
+    if (ch === '\n') { ligne++; continue; }
+    if (comDiese && ch === '#' && (i === 0 || /\s/.test(texte[i - 1]))) {
+      if (langue === 'powershell' && texte[i - 1] === '<') continue;
+      while (i < texte.length && texte[i] !== '\n') i++;
+      i--; continue;
+    }
+    if (comSlash && ch === '/' && texte[i + 1] === '/') { while (i < texte.length && texte[i] !== '\n') i++; i--; continue; }
+    if (comSlash && ch === '/' && texte[i + 1] === '*') { const f = texte.indexOf('*/', i + 2); if (f < 0) return `commentaire /* non fermé (ligne ${ligne})`; ligne += (texte.slice(i, f).match(/\n/g) || []).length; i = f + 1; continue; }
+    if (ch === '"' || ch === "'" || (ch === '`' && /^(javascript|typescript|bash|shell)$/.test(langue))) {
+      // Apostrophe dans un mot (l'adresse, don't) : pas une chaîne.
+      if (ch === "'" && /\w/.test(texte[i - 1] || '') && /\w/.test(texte[i + 1] || '')) continue;
+      const debut = ligne;
+      let j = i + 1;
+      for (; j < texte.length; j++) {
+        const c = texte[j];
+        if (c === '\\' && langue !== 'powershell' && !(ch === "'" && /^(bash|shell|commande)$/.test(langue))) { j++; continue; }
+        if (langue === 'powershell' && c === '`') { j++; continue; }
+        if (c === ch) break;
+        if (c === '\n') { if (ch !== '`' && !/^(powershell|python)$/.test(langue)) { /* chaîne sur plusieurs lignes : on tolère */ } ligne++; }
+      }
+      if (j >= texte.length) return `guillemet ${ch} non fermé (ligne ${debut})`;
+      i = j; continue;
+    }
+    if (ch === '(' || ch === '[' || ch === '{') pile.push([ch, ligne]);
+    else if (paires[ch]) {
+      const haut = pile.pop();
+      if (!haut) return `${ch} en trop (ligne ${ligne})`;
+      if (haut[0] !== paires[ch]) return `${haut[0]} (ligne ${haut[1]}) fermé par ${ch} (ligne ${ligne})`;
+    }
+  }
+  if (pile.length) { const [c, l] = pile[pile.length - 1]; return `${c} non fermé (ligne ${l})`; }
+  return null;
 }
 
 /* Comme PSReadLine : le NOM DE COMMANDE (1er mot d'une commande — début de
