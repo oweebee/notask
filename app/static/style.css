@@ -5499,9 +5499,13 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
     1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65);
 }
 
-/* 0.9220 : contour BLANC lissé (même forme que celui, noir, des titres) autour des cartes,
+/* 0.9221 : contour BLANC lissé, ~2px (même forme que celui, noir, des titres) autour des cartes,
    des catégories et des lignes d'échéances — dans les deux thèmes. */
-.notes-grid > .note { box-shadow: 0 0 1.6px 1px rgba(255,255,255,.65), 0 0 3px rgba(255,255,255,.65), var(--elev-1); }
-.notes-grid > .note:hover, .notes-grid > .note:focus-within { box-shadow: 0 0 1.6px 1px rgba(255,255,255,.65), 0 0 3px rgba(255,255,255,.65), var(--elev-2); }
+.notes-grid > .note { box-shadow: 0 0 1px 1px rgba(255,255,255,.65), 0 0 2px rgba(255,255,255,.65), var(--elev-1); }
+.notes-grid > .note:hover, .notes-grid > .note:focus-within { box-shadow: 0 0 1px 1px rgba(255,255,255,.65), 0 0 2px rgba(255,255,255,.65), var(--elev-2); }
 #labels-list .label-item:not(.active),
-.agenda-col .agenda-item { box-shadow: 0 0 1.6px 1px rgba(255,255,255,.65), 0 0 3px rgba(255,255,255,.65); }
+.agenda-col .agenda-item { box-shadow: 0 0 1px 1px rgba(255,255,255,.65), 0 0 2px rgba(255,255,255,.65); }
+/* 0.9222 : la colonne défile (overflow) et rognait le contour blanc à gauche :
+   marge intérieure de 3px à gauche ; à droite les lignes restent collées au bord
+   (choix de design), le contour n'y est pas tracé. */
+.agenda-col { padding-left: 4px; }
