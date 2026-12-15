@@ -5687,3 +5687,6 @@ html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; op
 .note-composer:has(> .nc-toolbar-block:not([hidden])) > .nc-card { border-radius: var(--shape-sm) var(--shape-sm) 0 0; }
 .note-composer:has(> .nc-toolbar-block:not([hidden])) > .nc-toolbar-block { border-radius: 0 0 var(--shape-sm) var(--shape-sm); }
 #dlg-outils, #dlg-outils .outil-bloc { border-radius: var(--shape-sm); }
+/* 0.9275 : la <dialog> elle-même (rayon 28px + overflow:hidden) rognait les coins de .dns-card /
+   .dns-bottom-bar : même rayon que les cartes. */
+#dlg-note-simple { border-radius: var(--shape-sm); }

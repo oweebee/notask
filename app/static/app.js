@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9274';
+const APP_VERSION = '0.9276';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -254,7 +254,6 @@ document.getElementById('btn-agenda-mini')?.addEventListener('click', () => {
 
 /* 0.9272 : notask ouverte élargie ×1.5 (bouton dans le coin haut-droit de la
    fenêtre d'édition), mémorisé par navigateur. */
-const NOTE_LARGE_KEY = 'notask_note_large';
 function appliquerNoteLarge(actif) {
   document.getElementById('dlg-note-simple')?.classList.toggle('note-large', actif);
   const b = document.getElementById('dns-elargir');
@@ -266,16 +265,13 @@ function appliquerNoteLarge(actif) {
   }
   return actif;
 }
-(() => {
-  let actif = false;
-  try { actif = localStorage.getItem(NOTE_LARGE_KEY) === '1'; } catch { /* */ }
-  appliquerNoteLarge(actif);
-})();
+// 0.9276 : jamais mémorisé — chaque notask s'ouvre à la largeur normale.
+appliquerNoteLarge(false);
+document.getElementById('dlg-note-simple')?.addEventListener('close', () => appliquerNoteLarge(false));
 document.getElementById('dns-elargir')?.addEventListener('click', (e) => {
   e.preventDefault();
   const dlg = document.getElementById('dlg-note-simple');
-  const actif = appliquerNoteLarge(!(dlg && dlg.classList.contains('note-large')));
-  try { localStorage.setItem(NOTE_LARGE_KEY, actif ? '1' : '0'); } catch { /* */ }
+  appliquerNoteLarge(!(dlg && dlg.classList.contains('note-large')));
 });
 
 function appliquerPrefsCompte(u) {
