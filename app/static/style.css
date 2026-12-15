@@ -5461,8 +5461,8 @@ pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-n
   --contour-date-ech: -.75px -.75px .3px rgba(0,0,0,.45), .75px -.75px .3px rgba(0,0,0,.45), -.75px .75px .3px rgba(0,0,0,.45),
     .75px .75px .3px rgba(0,0,0,.45), 0 0 .6px rgba(0,0,0,.65);                          /* dates des échéances */
   --contour-icone: drop-shadow(0 0 .8px rgba(0,0,0,.65)) drop-shadow(0 0 1.5px rgba(0,0,0,.65));
-  /* Contour noir AUTOUR d'une bordure (cases à cocher) : même rendu que --contour-titre-ech. */
-  --contour-case: 0 0 .5px 1px rgba(0,0,0,.6), 0 0 1px 1px rgba(0,0,0,.65);
+  /* Contour noir AUTOUR d'une bordure (cases à cocher) : équivalent de --contour-titre (titres de notasks). */
+  --contour-case: 0 0 1.6px 1px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65);
   --rouge-retard: #8e1418;
   /* Notask ouverte : base (×1.2 des autres boîtes) ; le bouton « élargir » = ×1.7 de cette base. */
   --note-ouverte-l: 662px;
@@ -5480,8 +5480,9 @@ html.mode-gris .agenda-col .agenda-item .agenda-item-text { font-weight: 700; }
 .agenda-col .agenda-item .agenda-item-text { text-shadow: var(--contour-ligne-ech); }
 .agenda-col .agenda-item-due { text-shadow: var(--contour-date-ech); }
 .note-title-row > .note-icon svg, .icon-pick-btn svg { filter: var(--contour-icone); }
-/* 0.9281 : cases à cocher des échéances : contour noir à l'extérieur de la bordure jaune. */
+/* 0.9282 : échéances — case à cocher (autour de la bordure jaune) et icône : contour des titres de notasks. */
 .agenda-col .agenda-item-check { box-shadow: var(--contour-case); }
+.agenda-col .agenda-item-icon svg { filter: var(--contour-icone); }
 /* Textes en ellipsis (overflow:hidden) : boîte élargie de 3px pour ne pas rogner leur contour. */
 .agenda-item .agenda-item-text { padding: 3px; margin: -3px; }
 .agenda-item .agenda-item-due { padding: 3px; margin: calc(.125rem - 3px) -3px -3px; }
