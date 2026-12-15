@@ -5501,10 +5501,10 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
 
 /* 0.9221 : contour BLANC lissé, ~2px (même forme que celui, noir, des titres) autour des cartes,
    des catégories et des lignes d'échéances — dans les deux thèmes. */
-.notes-grid > .note { box-shadow: 0 0 .2px 1px rgba(255,255,255,.65), 0 0 .6px rgba(255,255,255,.65), var(--elev-1); }
-.notes-grid > .note:hover, .notes-grid > .note:focus-within { box-shadow: 0 0 .2px 1px rgba(255,255,255,.65), 0 0 .6px rgba(255,255,255,.65), var(--elev-2); }
+.notes-grid > .note { box-shadow: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5), var(--elev-1); }
+.notes-grid > .note:hover, .notes-grid > .note:focus-within { box-shadow: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5), var(--elev-2); }
 #labels-list .label-item:not(.active),
-.agenda-col .agenda-item { box-shadow: 0 0 .2px 1px rgba(255,255,255,.65), 0 0 .6px rgba(255,255,255,.65); }
+.agenda-col .agenda-item { box-shadow: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5); }
 /* 0.9222 : la colonne défile (overflow) et rognait le contour blanc à gauche :
    marge intérieure de 3px à gauche ; à droite les lignes restent collées au bord
    (choix de design), le contour n'y est pas tracé. */
@@ -5522,12 +5522,12 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
 /* 0.9224 : même contour blanc lissé (~2px) autour des événements de Calendritasks
    (pastilles du mois, blocs Semaine/Jour, barres multi-jours, lignes de la vue Liste,
    lignes du Kanban) ; les marqueurs « en retard » / agenda Google sont conservés. */
-.cal-chip:not(.cal-seg-vide), .cal-ev, .cal-row, #view-tasks .agenda-item { box-shadow: 0 0 .2px 1px rgba(255,255,255,.65), 0 0 .6px rgba(255,255,255,.65); }
-.cal-chip.late, .cal-ev.late { box-shadow: inset 3px 0 0 var(--md-error), 0 0 .2px 1px rgba(255,255,255,.65), 0 0 .6px rgba(255,255,255,.65); }
-.cal-chip.gcal, .cal-ev.gcal { box-shadow: inset 3px 0 0 var(--gcal), 0 0 .2px 1px rgba(255,255,255,.65), 0 0 .6px rgba(255,255,255,.65); }
+.cal-chip:not(.cal-seg-vide), .cal-ev, .cal-row, #view-tasks .agenda-item { box-shadow: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5); }
+.cal-chip.late, .cal-ev.late { box-shadow: inset 3px 0 0 var(--md-error), 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5); }
+.cal-chip.gcal, .cal-ev.gcal { box-shadow: inset 3px 0 0 var(--gcal), 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5); }
 .cal-row:focus-visible { box-shadow: 0 0 0 2px var(--md-primary); }
 /* 0.9225 : contour blanc lissé autour des cases de jour (vue Mois) et des blocs de jour (vue Liste). */
-.cal-grid .cal-day, .cal-list-day { box-shadow: 0 0 .2px 1px rgba(255,255,255,.65), 0 0 .6px rgba(255,255,255,.65); }
+.cal-grid .cal-day, .cal-list-day { box-shadow: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5); }
 /* 0.9226 : le jour d'aujourd'hui garde un contour DORÉ (jaune cuillère), même forme. */
 .cal-grid .cal-day.today, .cal-list-day.today {
   box-shadow: 0 0 1px 1px rgba(var(--spoon-jaune-rgb), .85), 0 0 2px rgba(var(--spoon-jaune-rgb), .85);
@@ -5591,3 +5591,4 @@ html:not(.mode-gris) .agenda-item::before { background: none; }
 .label-new-row { border-radius: 0 var(--shape-xs) var(--shape-xs) 0; }
 .label-new-row button { border-radius: var(--shape-xs); }
 /* 0.9260 : liseré blanc moins lissé / moins large : flou du cœur .2px, halo .6px. */
+/* 0.9261 : liseré blanc plus transparent (opacité 65 % → 50 %). */
