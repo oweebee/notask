@@ -5560,3 +5560,7 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
     .75px .75px .5px rgba(0,0,0,.8), 0 0 1px rgba(0,0,0,.65);
 }
 /* 0.9248 : titres d'échéances + noms de catégories : lissage ~3/10 (flou .5px, halo 1px). */
+/* 0.9249 : titres des lignes d'échéances (droite) alignés sur les noms de catégories (gauche) :
+   14px, demi-gras ; gras en noir et blanc. */
+.agenda-col .agenda-item .agenda-item-text { font-size: .875rem; font-weight: 500; }
+html.mode-gris .agenda-col .agenda-item .agenda-item-text { font-weight: 700; }
