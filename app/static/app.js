@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9277';
+const APP_VERSION = '0.9280';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -170,119 +170,68 @@ chargerZoom();
    même (#btn-mode-gris) reçoit aussi la classe .actif, pour que ses deux
    moitiés (couleur/gris) inversent laquelle est en surbrillance — voir
    .mode-gris-btn dans style.css. */
-const GRAY_MODE_KEY = 'notask_gray_mode';
-function appliquerModeGris(actif) {
-  document.documentElement.classList.toggle('mode-gris', actif);
-  const btn = document.getElementById('btn-mode-gris');
-  if (btn) btn.classList.toggle('actif', actif);
-  return actif;
+/* 0.9280 : TOUTES les bascules d'affichage passent par creerBascule() — une
+   classe posée sur une cible (<html> par défaut), un bouton dont le titre /
+   aria-label / .actif suivent l'état, une mémorisation facultative en
+   localStorage (appliquée DÈS le chargement du script, pas de flash), une
+   préférence de compte facultative (User.ui_*, PUT /api/auth/ui) et un
+   rappel `apres` (ex. recalcul de la mosaïque).
+     - Noir et blanc    : html.mode-gris     (compte : ui_gris)
+     - Accueil compact  : html.mode-compact  (compte : ui_compact)
+     - Menu gauche mini : html.menu-mini     (navigateur)
+     - Échéances mini   : html.agenda-mini   (navigateur)
+     - Notask élargie   : #dlg-note-simple.note-large (jamais mémorisé) */
+const BASCULES = {};
+function creerBascule({ nom, classe, cible, bouton, titres, cleLocale, champCompte, apres, auClic }) {
+  const el = () => (cible ? document.getElementById(cible) : document.documentElement);
+  const appliquer = (actif) => {
+    actif = !!actif;
+    el()?.classList.toggle(classe, actif);
+    const b = bouton && document.getElementById(bouton);
+    if (b) {
+      b.classList.toggle('actif', actif);
+      b.setAttribute('aria-pressed', actif ? 'true' : 'false');
+      if (titres) { b.title = titres[actif ? 1 : 0]; b.setAttribute('aria-label', titres[actif ? 1 : 0]); }
+    }
+    if (cleLocale) { try { localStorage.setItem(cleLocale, actif ? '1' : '0'); } catch { /* stockage refusé */ } }
+    return actif;
+  };
+  const estActif = () => !!el()?.classList.contains(classe);
+  let initial = false;
+  if (cleLocale) { try { initial = localStorage.getItem(cleLocale) === '1'; } catch { /* */ } }
+  appliquer(initial);
+  document.getElementById(bouton)?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const actif = appliquer(!estActif());
+    if (champCompte) enregistrerPrefsCompte({ [champCompte]: actif });
+    if (auClic) auClic(e.currentTarget, actif);
+    if (apres) apres(actif);
+  });
+  BASCULES[nom] = { appliquer, estActif, champCompte };
+  return BASCULES[nom];
 }
-function chargerModeGris() {
-  let actif = false;
-  try { actif = localStorage.getItem(GRAY_MODE_KEY) === '1'; } catch { /* stockage refusé */ }
-  return appliquerModeGris(actif);
-}
-chargerModeGris();
+const relayoutMosaique = () => setTimeout(() => { if (typeof layoutMosaic === 'function') layoutMosaic(); }, 30);
 
-/* 0.9201 : affichage compact de l'accueil (titre + icône + description
-   seulement), html.mode-compact. Même schéma que le mode gris : appliqué
-   dès le chargement depuis localStorage (pas de flash), puis aligné sur la
-   préférence du COMPTE (serveur, User.ui_compact / ui_gris) à l'entrée dans
-   l'appli — elle suit l'utilisateur sur tous ses appareils. */
-const COMPACT_KEY = 'notask_compact';
-function appliquerCompact(actif) {
-  document.documentElement.classList.toggle('mode-compact', actif);
-  const btn = document.getElementById('btn-compact');
-  if (btn) {
-    btn.classList.toggle('actif', actif);
-    btn.title = actif ? 'Affichage complet des notasks' : 'Affichage compact (titres seulement)';
-    btn.setAttribute('aria-pressed', actif ? 'true' : 'false');
-  }
-  return actif;
-}
-(() => {
-  let actif = false;
-  try { actif = localStorage.getItem(COMPACT_KEY) === '1'; } catch { /* stockage refusé */ }
-  appliquerCompact(actif);
-})();
-/* 0.9267 : menu de gauche replié en mode minimal (html.menu-mini), propre au
-   navigateur (dépend de la taille d'écran). Appliqué dès le chargement. */
-const MENU_MINI_KEY = 'notask_menu_mini';
-function appliquerMenuMini(actif) {
-  document.documentElement.classList.toggle('menu-mini', actif);
-  const b = document.getElementById('btn-drawer-mini');
-  if (b) {
-    const t = actif ? 'Déplier le menu' : 'Replier le menu';
-    b.title = t;
-    b.setAttribute('aria-label', t);
-  }
-  return actif;
-}
-(() => {
-  let actif = false;
-  try { actif = localStorage.getItem(MENU_MINI_KEY) === '1'; } catch { /* */ }
-  appliquerMenuMini(actif);
-})();
-document.getElementById('btn-drawer-mini')?.addEventListener('click', () => {
-  const actif = appliquerMenuMini(!document.documentElement.classList.contains('menu-mini'));
-  try { localStorage.setItem(MENU_MINI_KEY, actif ? '1' : '0'); } catch { /* */ }
-  setTimeout(() => { if (typeof layoutMosaic === 'function') layoutMosaic(); }, 30);
-});
+creerBascule({ nom: 'gris', classe: 'mode-gris', bouton: 'btn-mode-gris', cleLocale: 'notask_gray_mode',
+  champCompte: 'ui_gris',
+  // Après un clic : pas de nouvel « envahissement » du bouton tant que la souris reste dessus.
+  auClic: (b) => { b.classList.add('vient-de-basculer'); b.addEventListener('mouseleave', () => b.classList.remove('vient-de-basculer'), { once: true }); } });
+creerBascule({ nom: 'compact', classe: 'mode-compact', bouton: 'btn-compact', cleLocale: 'notask_compact',
+  champCompte: 'ui_compact', titres: ['Affichage compact (titres seulement)', 'Affichage complet des notasks'] });
+creerBascule({ nom: 'menuMini', classe: 'menu-mini', bouton: 'btn-drawer-mini', cleLocale: 'notask_menu_mini',
+  titres: ['Replier le menu', 'Déplier le menu'], apres: relayoutMosaique });
+creerBascule({ nom: 'agendaMini', classe: 'agenda-mini', bouton: 'btn-agenda-mini', cleLocale: 'notask_agenda_mini',
+  titres: ['Replier les échéances', 'Déplier les échéances'], apres: relayoutMosaique });
+creerBascule({ nom: 'noteLarge', classe: 'note-large', cible: 'dlg-note-simple', bouton: 'dns-elargir',
+  titres: ['Élargir la notask (×1,7)', 'Largeur normale'] });
+// Chaque notask s'ouvre à la largeur normale.
+document.getElementById('dlg-note-simple')?.addEventListener('close', () => BASCULES.noteLarge.appliquer(false));
 
-/* 0.9268 : même repli pour la colonne d'échéances à droite (html.agenda-mini). */
-const AGENDA_MINI_KEY = 'notask_agenda_mini';
-function appliquerAgendaMini(actif) {
-  document.documentElement.classList.toggle('agenda-mini', actif);
-  const b = document.getElementById('btn-agenda-mini');
-  if (b) {
-    const t = actif ? 'Déplier les échéances' : 'Replier les échéances';
-    b.title = t;
-    b.setAttribute('aria-label', t);
-  }
-  return actif;
-}
-(() => {
-  let actif = false;
-  try { actif = localStorage.getItem(AGENDA_MINI_KEY) === '1'; } catch { /* */ }
-  appliquerAgendaMini(actif);
-})();
-document.getElementById('btn-agenda-mini')?.addEventListener('click', () => {
-  const actif = appliquerAgendaMini(!document.documentElement.classList.contains('agenda-mini'));
-  try { localStorage.setItem(AGENDA_MINI_KEY, actif ? '1' : '0'); } catch { /* */ }
-  setTimeout(() => { if (typeof layoutMosaic === 'function') layoutMosaic(); }, 30);
-});
-
-/* 0.9272 : notask ouverte élargie ×1.5 (bouton dans le coin haut-droit de la
-   fenêtre d'édition), mémorisé par navigateur. */
-function appliquerNoteLarge(actif) {
-  document.getElementById('dlg-note-simple')?.classList.toggle('note-large', actif);
-  const b = document.getElementById('dns-elargir');
-  if (b) {
-    const t = actif ? 'Largeur normale' : 'Élargir la notask (×1,7)';
-    b.title = t;
-    b.setAttribute('aria-label', t);
-    b.classList.toggle('actif', actif);
-  }
-  return actif;
-}
-// 0.9276 : jamais mémorisé — chaque notask s'ouvre à la largeur normale.
-appliquerNoteLarge(false);
-document.getElementById('dlg-note-simple')?.addEventListener('close', () => appliquerNoteLarge(false));
-document.getElementById('dns-elargir')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  const dlg = document.getElementById('dlg-note-simple');
-  appliquerNoteLarge(!(dlg && dlg.classList.contains('note-large')));
-});
-
+/* Préférences du COMPTE (serveur) → bascules concernées, à l'entrée dans l'appli. */
 function appliquerPrefsCompte(u) {
   if (!u) return;
-  if (typeof u.ui_gris === 'boolean') {
-    appliquerModeGris(u.ui_gris);
-    try { localStorage.setItem(GRAY_MODE_KEY, u.ui_gris ? '1' : '0'); } catch { /* */ }
-  }
-  if (typeof u.ui_compact === 'boolean') {
-    appliquerCompact(u.ui_compact);
-    try { localStorage.setItem(COMPACT_KEY, u.ui_compact ? '1' : '0'); } catch { /* */ }
+  for (const b of Object.values(BASCULES)) {
+    if (b.champCompte && typeof u[b.champCompte] === 'boolean') b.appliquer(u[b.champCompte]);
   }
 }
 async function enregistrerPrefsCompte(champs) {
@@ -3185,23 +3134,6 @@ $('#form-login').addEventListener('submit', async (e) => {
 function seDeconnecter() { setToken(null); clearEncKey(); location.reload(); }
 
 /* ------------------------------ Profil ------------------------------ */
-
-$('#btn-mode-gris').addEventListener('click', () => {
-  const actif = !document.documentElement.classList.contains('mode-gris');
-  appliquerModeGris(actif);
-  try { localStorage.setItem(GRAY_MODE_KEY, actif ? '1' : '0'); } catch { /* stockage refusé : reste actif pour la session */ }
-  enregistrerPrefsCompte({ ui_gris: actif });
-  const b = $('#btn-mode-gris');
-  b.classList.add('vient-de-basculer');
-  b.addEventListener('mouseleave', () => b.classList.remove('vient-de-basculer'), { once: true });
-});
-
-$('#btn-compact')?.addEventListener('click', () => {
-  const actif = !document.documentElement.classList.contains('mode-compact');
-  appliquerCompact(actif);
-  try { localStorage.setItem(COMPACT_KEY, actif ? '1' : '0'); } catch { /* */ }
-  enregistrerPrefsCompte({ ui_compact: actif });
-});
 
 $('#btn-profil').addEventListener('click', () => {
   const u = state.user || {};
@@ -12551,7 +12483,16 @@ function renderAgenda(items, gItems = []) {
     // voir .agenda-group.late/.today/.upcoming dans style.css.
     section.className = 'agenda-group ' + b;
     const h2 = document.createElement('h2');
-    h2.textContent = `${BUCKET_LABELS[b]} (${lignes[b].length})`;
+    // 0.9279 : nombre en pastille (comme le compteur de Calendritasks à gauche),
+    // seule chose affichée quand la colonne est repliée.
+    const libelle = document.createElement('span');
+    libelle.className = 'agenda-h2-texte';
+    libelle.textContent = BUCKET_LABELS[b];
+    const pastille = document.createElement('span');
+    pastille.className = 'nav-count agenda-h2-count';
+    pastille.textContent = String(lignes[b].length);
+    h2.title = `${BUCKET_LABELS[b]} (${lignes[b].length})`;
+    h2.append(libelle, pastille);
     section.appendChild(h2);
 
     for (const l of lignes[b]) section.appendChild(l.faire());

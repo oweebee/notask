@@ -31,7 +31,7 @@ html.mode-gris #labels-list > *:not(.label-row),
 html.mode-gris #labels-list .label-row > *:not(.label-item),
 html.mode-gris #labels-list .label-item > *:not(.label) { filter: grayscale(1); }
 html.mode-gris #labels-list .label-item { background: rgba(255, 255, 255, .08) !important; }
-html.mode-gris #labels-list .label-item .label { color: var(--cat-hex, inherit); font-weight: 700; /* 0.9216 : contour lissé (ombres floues au lieu de text-stroke, crénelé) */ text-shadow: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65), 1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65); }
+html.mode-gris #labels-list .label-item .label { color: var(--cat-hex, inherit); font-weight: 700; }
 html.mode-gris .drawer-item:not(.label-item) > *:not(svg) { filter: grayscale(1); }
 
 /* Reste de la coquille (fond du menu mobile) : grisé en bloc. La colonne
@@ -52,7 +52,7 @@ html.mode-gris .notes-grid > *:not(.note) { filter: grayscale(1); }
 html.mode-gris .note > *:not(.note-title-row):not(.body) { filter: grayscale(1); }
 html.mode-gris .note-title-row > *:not(.note-icon):not(h3) { filter: grayscale(1); }
 /* 0.9169 : titre de la carte à la couleur de sa catégorie (--cat-hex posé par renderNotes). */
-html.mode-gris .note-title-row > h3 { color: var(--cat-hex, inherit); /* 0.9216 : contour lissé (ombres floues au lieu de text-stroke, crénelé) */ text-shadow: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65), 1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65); }
+html.mode-gris .note-title-row > h3 { color: var(--cat-hex, inherit); }
 /* Fond coloré de la carte (posé par .c-XX directement sur .note) : copié
    sur ::before (background: inherit) plutôt que grisé sur .note lui-même
    — .note reste un ancêtre protégé de .note-icon. ::before, lui, n'a
@@ -132,9 +132,9 @@ html.mode-gris #view-tasks .agenda-item > *:not(.agenda-item-icon) { filter: gra
 html.mode-gris .agenda-col .agenda-group.late > h2,
 html.mode-gris #view-tasks .agenda-group.late > h2 { filter: none; }
 html.mode-gris .agenda-col .agenda-item.late,
-html.mode-gris #view-tasks .agenda-item.late { background: #8e1418 !important; }
+html.mode-gris #view-tasks .agenda-item.late { background: var(--rouge-retard) !important; }
 html.mode-gris .agenda-col .agenda-item.late::before,
-html.mode-gris #view-tasks .agenda-item.late::before { background: #8e1418 !important; }
+html.mode-gris #view-tasks .agenda-item.late::before { background: var(--rouge-retard) !important; }
 html.mode-gris .agenda-col .agenda-item.today,
 html.mode-gris #view-tasks .agenda-item.today { background: #2f7a3c !important; }
 html.mode-gris .agenda-col .agenda-item.today::before,
@@ -1332,7 +1332,7 @@ main { padding: 1.5rem 1.5rem 3rem; width: 75%; margin: 0 auto; }
    .agenda-item lui-même, ::before suit automatiquement. La pastille
    d'icône (.agenda-item-icon) garde son propre disque sombre par-dessus,
    donc reste visible sans règle supplémentaire. */
-.agenda-item.late { background: #8e1418 !important; color: #fff; }
+.agenda-item.late { background: var(--rouge-retard) !important; color: #fff; }
 .agenda-item.today { background: #2f7a3c !important; color: #fff; }
 .agenda-item.late .agenda-item-due,
 .agenda-item.today .agenda-item-due { color: #fff; font-weight: 600; }
@@ -5441,10 +5441,96 @@ pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-n
   pointer-events: none;
 }
 
-/* 0.9200 : tailles harmonisées (demande) — corps des notasks 14px (cartes, composeur,
-   édition rapide, lignes à cocher), titres 16px (cartes et éditeurs). */
-.note h3, .title-in, #dlg-note-simple .dns-title-in { font-size: .875rem; } /* 0.9212 : 14px */
-.note .body, .note ul.check li, .nc-content-editable, .dns-content-editable { font-size: .75rem; } /* 0.9202 : 12px (essai) */
+/* ======================================================================
+   0.9280 — RÉGLAGES VISUELS REGROUPÉS (tailles, contours, coins, bascules).
+   Une seule définition par réglage : les valeurs vivent dans les variables
+   ci-dessous, les règles ne font que les appliquer. Historique : 0.9200→0.9279.
+   ====================================================================== */
+:root {
+  /* Liseré BLANC autour des blocs (cartes, catégories, échéances, Calendritasks) — ~1.5px, ~4/10 de lissage. */
+  --contour-blanc: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5);
+  /* Aujourd'hui (Calendritasks) : même forme, doré. */
+  --contour-dore: 0 0 1px 1px rgba(var(--spoon-jaune-rgb), .85), 0 0 2px rgba(var(--spoon-jaune-rgb), .85);
+  /* Contour NOIR des textes. */
+  --contour-titre: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65),
+    1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65);                              /* titres de notasks */
+  --contour-titre-ech: -.75px -.75px .5px rgba(0,0,0,.6), .75px -.75px .5px rgba(0,0,0,.6), -.75px .75px .5px rgba(0,0,0,.6),
+    .75px .75px .5px rgba(0,0,0,.6), 0 0 1px rgba(0,0,0,.65);                            /* titres de groupes d'échéances + catégories */
+  --contour-ligne-ech: -.64px -.64px .43px rgba(0,0,0,.6), .64px -.64px .43px rgba(0,0,0,.6), -.64px .64px .43px rgba(0,0,0,.6),
+    .64px .64px .43px rgba(0,0,0,.6), 0 0 .86px rgba(0,0,0,.65);                         /* titres des lignes d'échéances (12px) */
+  --contour-date-ech: -.75px -.75px .3px rgba(0,0,0,.45), .75px -.75px .3px rgba(0,0,0,.45), -.75px .75px .3px rgba(0,0,0,.45),
+    .75px .75px .3px rgba(0,0,0,.45), 0 0 .6px rgba(0,0,0,.65);                          /* dates des échéances */
+  --contour-icone: drop-shadow(0 0 .8px rgba(0,0,0,.65)) drop-shadow(0 0 1.5px rgba(0,0,0,.65));
+  --rouge-retard: #8e1418;
+  /* Notask ouverte : base (×1.2 des autres boîtes) ; le bouton « élargir » = ×1.7 de cette base. */
+  --note-ouverte-l: 662px;
+}
+
+/* --- Tailles de police --- */
+.note h3, .title-in, #dlg-note-simple .dns-title-in { font-size: .875rem; }                       /* titres 14px */
+.note .body, .note ul.check li, .nc-content-editable, .dns-content-editable { font-size: .75rem; } /* corps 12px */
+.agenda-col .agenda-item .agenda-item-text { font-size: .75rem; font-weight: 500; }                 /* lignes d'échéances 12px */
+html.mode-gris .agenda-col .agenda-item .agenda-item-text { font-weight: 700; }
+
+/* --- Contours de texte (noirs) --- */
+.note-title-row > h3, #view-tasks .agenda-group > h2, #view-tasks .agenda-item-text { text-shadow: var(--contour-titre); }
+.agenda-col .agenda-group > h2, #labels-list .label-item .label, html.mode-gris #labels-list .label-item .label { text-shadow: var(--contour-titre-ech); }
+.agenda-col .agenda-item .agenda-item-text { text-shadow: var(--contour-ligne-ech); }
+.agenda-col .agenda-item-due { text-shadow: var(--contour-date-ech); }
+.note-title-row > .note-icon svg, .icon-pick-btn svg { filter: var(--contour-icone); }
+/* Textes en ellipsis (overflow:hidden) : boîte élargie de 3px pour ne pas rogner leur contour. */
+.agenda-item .agenda-item-text { padding: 3px; margin: -3px; }
+.agenda-item .agenda-item-due { padding: 3px; margin: calc(.125rem - 3px) -3px -3px; }
+
+/* --- Liseré blanc autour des blocs --- */
+.notes-grid > .note { box-shadow: var(--contour-blanc), var(--elev-1); }
+.notes-grid > .note:hover, .notes-grid > .note:focus-within { box-shadow: var(--contour-blanc), var(--elev-2); }
+#labels-list .label-item:not(.active), .agenda-col .agenda-item,
+.cal-chip:not(.cal-seg-vide), .cal-ev, .cal-row, #view-tasks .agenda-item,
+.cal-grid .cal-day, .cal-list-day { box-shadow: var(--contour-blanc); }
+.cal-chip.late, .cal-ev.late { box-shadow: inset 3px 0 0 var(--md-error), var(--contour-blanc); }
+.cal-chip.gcal, .cal-ev.gcal { box-shadow: inset 3px 0 0 var(--gcal), var(--contour-blanc); }
+.cal-row:focus-visible { box-shadow: 0 0 0 2px var(--md-primary); }
+.cal-grid .cal-day.today, .cal-list-day.today { box-shadow: var(--contour-dore); }
+.cal-grid .cal-day.hors-mois { box-shadow: none; outline: 1.5px dotted rgba(255, 255, 255, .65); outline-offset: -1px; }
+/* Conteneurs défilants qui rognaient les liserés. */
+.agenda-col { padding-left: 4px; }
+.cal-grid, .cal-body.liste, .cal-body.kanban { padding: 3px; }
+
+/* --- Couleurs --- */
+/* Lignes d'échéances = même teinte que les catégories (couleur × ATTENUATION_PASTILLE en inline) :
+   le ::before (prévu pour le mode gris) ne double plus le fond en mode couleur. */
+html:not(.mode-gris) .agenda-item::before { background: none; }
+html:not(.mode-gris) #labels-list .label-item .label,
+html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-text,
+html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; opacity: 1; }
+.agenda-group.late h2 { color: var(--rouge-retard); }
+
+/* --- Coins : --shape-sm (12px) = cartes ; --shape-xs (8px) = zones de code / petites bulles.
+       Côté collé au bord de l'écran : droit. --- */
+.drawer-item { border-radius: 0 var(--shape-sm) var(--shape-sm) 0; }
+#labels-list .drawer-item.label-item, .label-new-row { border-radius: 0 var(--shape-xs) var(--shape-xs) 0; }
+.label-new-row button, .label-chip { border-radius: var(--shape-xs); }
+.agenda-col .agenda-item { border-radius: var(--shape-sm) 0 0 var(--shape-sm); }
+.top-entry, .toolbar input[type=search], .toolbar input[type=text], .toolbar input[type=date],
+#dlg-note-simple, .dns-card, .dns-bottom-bar, .nc-card, .nc-toolbar-block,
+.note-composer:has(> .nc-toolbar-block:not([hidden])), #dlg-outils, #dlg-outils .outil-bloc { border-radius: var(--shape-sm); }
+.note-composer:has(> .nc-toolbar-block:not([hidden])) > .nc-card { border-radius: var(--shape-sm) var(--shape-sm) 0 0; }
+.note-composer:has(> .nc-toolbar-block:not([hidden])) > .nc-toolbar-block { border-radius: 0 0 var(--shape-sm) var(--shape-sm); }
+
+/* --- Notask ouverte : largeur --- */
+#dlg-note-simple { width: min(var(--note-ouverte-l), 92vw); }
+#dlg-note-simple.note-large { width: min(calc(var(--note-ouverte-l) * 1.7), 96vw); max-width: 96vw; }
+
+/* --- Boutons de repli (gauche jaune, droite bleu) : base commune, puis menus minimaux --- */
+@media (min-width: 861px) {
+  .drawer-notes-group { padding-top: 1.6rem; }
+  .agenda-col { padding-top: 2rem; }
+}
+
+/* --- Colonne d'échéances : titre de groupe = texte + pastille de comptage --- */
+.agenda-col .agenda-group > h2 { display: flex; align-items: center; gap: .5rem; }
+.agenda-col .agenda-h2-count { margin-left: 0; text-shadow: none; color: #fff; }
 
 /* 0.9205 : bouton « affichage compact » = œil rond, ouvert (tout voir) /
    fermé (corps masqué), paupière animée. */
@@ -5493,127 +5579,12 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
   text-decoration: underline wavy #ff8a8a;
 }
 
-/* 0.9217 : ESSAI TEMPORAIRE (demande) — même contour lissé qu'en noir et blanc, en mode couleur. */
-.note-title-row > h3, #labels-list .label-item .label {
-  text-shadow: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65),
-    1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65);
-}
-
-/* 0.9221 : contour BLANC lissé, ~2px (même forme que celui, noir, des titres) autour des cartes,
-   des catégories et des lignes d'échéances — dans les deux thèmes. */
-.notes-grid > .note { box-shadow: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5), var(--elev-1); }
-.notes-grid > .note:hover, .notes-grid > .note:focus-within { box-shadow: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5), var(--elev-2); }
-#labels-list .label-item:not(.active),
-.agenda-col .agenda-item { box-shadow: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5); }
-/* 0.9222 : la colonne défile (overflow) et rognait le contour blanc à gauche :
-   marge intérieure de 3px à gauche ; à droite les lignes restent collées au bord
-   (choix de design), le contour n'y est pas tracé. */
-.agenda-col { padding-left: 4px; }
-/* 0.9228 : titres de groupes d'échéances (en retard, imminentes, à venir…) : contour BLANC lissé ;
-   titre de chaque ligne d'échéance : contour NOIR lissé (comme les titres de notasks). */
-.agenda-col .agenda-group > h2, #view-tasks .agenda-group > h2 { /* 0.9233 : retour au contour NOIR */
-  text-shadow: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65),
-    1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65);
-}
-.agenda-col .agenda-item-text, #view-tasks .agenda-item-text {
-  text-shadow: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65),
-    1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65);
-}
-/* 0.9224 : même contour blanc lissé (~2px) autour des événements de Calendritasks
-   (pastilles du mois, blocs Semaine/Jour, barres multi-jours, lignes de la vue Liste,
-   lignes du Kanban) ; les marqueurs « en retard » / agenda Google sont conservés. */
-.cal-chip:not(.cal-seg-vide), .cal-ev, .cal-row, #view-tasks .agenda-item { box-shadow: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5); }
-.cal-chip.late, .cal-ev.late { box-shadow: inset 3px 0 0 var(--md-error), 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5); }
-.cal-chip.gcal, .cal-ev.gcal { box-shadow: inset 3px 0 0 var(--gcal), 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5); }
-.cal-row:focus-visible { box-shadow: 0 0 0 2px var(--md-primary); }
-/* 0.9225 : contour blanc lissé autour des cases de jour (vue Mois) et des blocs de jour (vue Liste). */
-.cal-grid .cal-day, .cal-list-day { box-shadow: 0 0 .2px 1px rgba(255,255,255,.5), 0 0 .6px rgba(255,255,255,.5); }
-/* 0.9226 : le jour d'aujourd'hui garde un contour DORÉ (jaune cuillère), même forme. */
-.cal-grid .cal-day.today, .cal-list-day.today {
-  box-shadow: 0 0 1px 1px rgba(var(--spoon-jaune-rgb), .85), 0 0 2px rgba(var(--spoon-jaune-rgb), .85);
-}
-/* 0.9227 : jours du mois précédent / suivant (vue Mois) : même liseré blanc, en POINTILLÉS. */
-.cal-grid .cal-day.hors-mois { box-shadow: none; outline: 1.5px dotted rgba(255, 255, 255, .65); outline-offset: -1px; }
-/* 0.9229 : le conteneur défilant de Calendritasks rognait le contour des cases
-   et des événements sur ses bords : 3px de marge intérieure. */
-.cal-grid, .cal-body.liste, .cal-body.kanban { padding: 3px; }
-/* 0.9230 : tous les liserés blancs ramenés à ~1.5px. */
-/* 0.9231 : le texte d'échéance est en overflow:hidden (points de suspension) et
-   rognait son contour noir : on élargit sa boîte de 3px sans bouger le texte. */
-.agenda-item .agenda-item-text { padding: 3px 3px; margin: -3px -3px; }
-.agenda-item .agenda-item-due { padding: 3px 3px; margin: calc(.125rem - 3px) -3px -3px; } /* 0.9240 : dates (garde l'écart .125rem) */
-/* 0.9232 : liserés blancs moins lissés (~4/10) : cœur net 1px, flou .4px, halo 1px. */
-/* 0.9236 : colonne d'échéances à droite (titres de groupes, titres et dates des lignes) :
-   contour noir d'origine à 75 % de sa taille (décalage .75px, flou 1.2px, halo 2.25px), opacité 65 %. */
-.agenda-col .agenda-group > h2, .agenda-col .agenda-item-text, .agenda-col .agenda-item-due {
-  text-shadow: -.75px -.75px .5px rgba(0,0,0,.6), .75px -.75px .5px rgba(0,0,0,.6), -.75px .75px .5px rgba(0,0,0,.6),
-    .75px .75px .5px rgba(0,0,0,.6), 0 0 1px rgba(0,0,0,.65); /* 0.9248 : cœur 80 %, lissage ~3/10 */
-}
-/* 0.9245 : dates des échéances — cœur 65 %, peu lissé (~2/10) : flou .3px, halo .6px. */
-.agenda-col .agenda-item-due {
-  text-shadow: -.75px -.75px .3px rgba(0,0,0,.45), .75px -.75px .3px rgba(0,0,0,.45), -.75px .75px .3px rgba(0,0,0,.45),
-    .75px .75px .3px rgba(0,0,0,.45), 0 0 .6px rgba(0,0,0,.65);
-}
-/* 0.9247 : noms des catégories (gauche) = même contour que les titres d'échéances (droite). */
-#labels-list .label-item .label, html.mode-gris #labels-list .label-item .label {
-  text-shadow: -.75px -.75px .5px rgba(0,0,0,.6), .75px -.75px .5px rgba(0,0,0,.6), -.75px .75px .5px rgba(0,0,0,.6),
-    .75px .75px .5px rgba(0,0,0,.6), 0 0 1px rgba(0,0,0,.65);
-}
-/* 0.9248 : titres d'échéances + noms de catégories : lissage ~3/10 (flou .5px, halo 1px). */
-/* 0.9249 : titres des lignes d'échéances (droite) alignés sur les noms de catégories (gauche) :
-   14px, demi-gras ; gras en noir et blanc. */
-.agenda-col .agenda-item .agenda-item-text { font-size: .875rem; font-weight: 500; }
-html.mode-gris .agenda-col .agenda-item .agenda-item-text { font-weight: 700; }
-/* 0.9250 : titres des lignes d'échéances en 12px ; contour réduit en proportion (×12/14). */
-.agenda-col .agenda-item .agenda-item-text {
-  font-size: .75rem;
-  text-shadow: -.64px -.64px .43px rgba(0,0,0,.6), .64px -.64px .43px rgba(0,0,0,.6), -.64px .64px .43px rgba(0,0,0,.6),
-    .64px .64px .43px rgba(0,0,0,.6), 0 0 .86px rgba(0,0,0,.65);
-}
-/* 0.9252 : lignes d'échéances = MÊME teinte que les boutons de catégories (gauche).
-   Les deux reçoivent la couleur de la catégorie × ATTENUATION_PASTILLE (.58) en style inline
-   (app.js) — réglage unique, donc liés. Mais .agenda-item::before (background: inherit,
-   prévu pour le mode gris) doublait ce fond en mode couleur (≈ .82 d'opacité) : supprimé. */
-html:not(.mode-gris) .agenda-item::before { background: none; }
-/* 0.9254 : opacité du cœur des contours — titres d'échéances + catégories 60 %, dates 45 % (halos inchangés 65 %). */
-/* 0.9255 : boutons du menu de gauche (navigation + catégories) et lignes d'échéances à droite :
-   carrés arrondis avec le MÊME rayon que les cartes de notasks (--shape-sm), côté libre seulement
-   (le côté collé au bord de l'écran reste droit). */
-.drawer-item { border-radius: 0 var(--shape-sm) var(--shape-sm) 0; }
-.agenda-col .agenda-item { border-radius: var(--shape-sm) 0 0 var(--shape-sm); }
-/* 0.9256 : bulles de catégories (cartes, éditeurs) et boutons Options / Outils : carrés arrondis
-   (8px sur les petites bulles, sinon elles redeviendraient des pilules ; 12px = cartes sur les boutons). */
-.label-chip { border-radius: var(--shape-xs); }
-.top-entry { border-radius: var(--shape-sm); }
-/* 0.9257 : catégories du menu de gauche : rayon des zones de code (--shape-xs, 8px). */
-#labels-list .drawer-item.label-item { border-radius: 0 var(--shape-xs) var(--shape-xs) 0; }
-/* 0.9259 : « Nouveau libellé… » et son bouton + : même arrondi que les catégories (8px). */
-.label-new-row { border-radius: 0 var(--shape-xs) var(--shape-xs) 0; }
-.label-new-row button { border-radius: var(--shape-xs); }
-/* 0.9260 : liseré blanc moins lissé / moins large : flou du cœur .2px, halo .6px. */
-/* 0.9261 : liseré blanc plus transparent (opacité 65 % → 50 %). */
-/* 0.9262 : le contour noir des titres s'applique aussi aux icônes des notasks (cartes + éditeurs).
-   SVG : drop-shadow (text-shadow sans effet) — deux passes qui approchent le contour lissé des titres. */
-.note-title-row > .note-icon svg, .icon-pick-btn svg {
-  filter: drop-shadow(0 0 .8px rgba(0,0,0,.65)) drop-shadow(0 0 1.5px rgba(0,0,0,.65));
-}
-/* 0.9263 : barres de l'accueil (Rechercher, Créer une Notask, Notask Éclair…) : carrés arrondis
-   comme les cartes (--shape-sm). */
-.toolbar input[type=search], .toolbar input[type=text], .toolbar input[type=date] { border-radius: var(--shape-sm); }
-/* 0.9264 : noms des catégories (gauche) en blanc pur opaque — mode couleur
-   (en noir et blanc ils restent à la couleur de leur catégorie). */
-html:not(.mode-gris) #labels-list .label-item .label { color: #fff; }
-/* 0.9265 : titres et dates des lignes d'échéances (droite) en blanc pur opaque — mode couleur. */
-html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-text,
-html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; opacity: 1; }
-/* 0.9266 : rouge « en retard » plus sang (#ab4047 → #8e1418). */
-
 /* 0.9267 : bouton discret de repli du menu + mode minimal (écrans > 860px seulement). */
 .drawer-mini-btn {
   position: absolute; top: .15rem; right: .35rem; z-index: 2;
   width: 22px; height: 22px; padding: 2px; display: grid; place-items: center;
   border: none; border-radius: var(--shape-xs); background: none; cursor: pointer;
-  color: var(--md-on-surface-variant); opacity: .25; transition: opacity .2s, transform .25s, background .2s;
+  color: var(--spoon-jaune); opacity: .25; transition: opacity .2s, transform .25s, background .2s;
 }
 .drawer:hover .drawer-mini-btn { opacity: .75; }
 .drawer-mini-btn:hover { opacity: 1; background: rgba(255,255,255,.08); }
@@ -5642,28 +5613,19 @@ html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; op
 /* 0.9268 : repli de la colonne d'échéances (droite) — bande de 44px : pastilles de couleur
    (icône seule), titres de groupes réduits à un trait. */
 .agenda-col { position: sticky; }
-.agenda-mini-btn { left: .35rem; right: auto; top: .15rem; }
+.agenda-mini-btn { left: .35rem; right: auto; top: .15rem; color: var(--spoon-bleu); }
 .agenda-col:hover .agenda-mini-btn { opacity: .75; }
 @media (min-width: 861px) {
   html.agenda-mini .shell.has-agenda { grid-template-columns: 278px minmax(0, 1fr) 44px; }
   html.agenda-mini.menu-mini .shell.has-agenda { grid-template-columns: 64px minmax(0, 1fr) 44px; }
   html.agenda-mini .shell.has-agenda main { width: 88%; }
   html.agenda-mini .agenda-mini-btn { left: 50%; transform: translateX(-50%) rotate(180deg); opacity: .5; }
-  html.agenda-mini .agenda-col .agenda-group > h2 { font-size: 0; height: 2px; margin: .6rem 6px .4rem; background: currentColor; opacity: .6; text-shadow: none; }
+  html.agenda-mini .agenda-col .agenda-group > h2 { justify-content: center; margin: .6rem 0 .4rem; }
+  html.agenda-mini .agenda-col .agenda-h2-texte { display: none; }
   html.agenda-mini .agenda-col .agenda-item > *:not(.agenda-item-icon) { display: none; }
   html.agenda-mini .agenda-col .agenda-item { padding: 4px 0; justify-content: center; min-height: 0; }
   html.agenda-mini .agenda-col .agenda-empty { display: none; }
 }
-/* 0.9269 : place réservée sous le bouton de repli (il chevauchait « notasks »). */
-@media (min-width: 861px) {
-  .drawer-notes-group { padding-top: 1.6rem; }
-  .agenda-col { padding-top: 2rem; }
-}
-/* 0.9270 : boutons de repli (gauche/droite) en jaune notask. */
-.drawer-mini-btn { color: var(--spoon-jaune); }
-/* 0.9271 : bouton de repli de droite (échéances) en bleu notask. */
-.drawer-mini-btn.agenda-mini-btn { color: var(--spoon-bleu); }
-
 /* 0.9272 : bouton « élargir » (coin haut-droit, à l'intérieur de la notask ouverte) + largeur ×1.5. */
 .dns-card { position: relative; }
 .dns-elargir-btn {
@@ -5679,18 +5641,3 @@ html:not(.mode-gris) .agenda-col .agenda-item .agenda-item-due { color: #fff; op
 .dns-elargir-btn .fl-int, .dns-elargir-btn.actif .fl-ext { opacity: 0; }
 .dns-elargir-btn.actif .fl-int { opacity: 1; }
 #dlg-note-simple .title-row { padding-right: 2.25rem; }
-/* 0.9277 : largeur recalculée depuis la base de la notask ouverte (voir fin de fichier). */
-/* 0.9273 : notask ouverte = mêmes coins que les cartes de l'accueil (--shape-sm). */
-.dns-card, .dns-bottom-bar { border-radius: var(--shape-sm); }
-/* 0.9274 : création de notask (composeur) et fenêtre Outils : coins des cartes (--shape-sm). */
-.nc-card, .nc-toolbar-block, .note-composer:has(> .nc-toolbar-block:not([hidden])) { border-radius: var(--shape-sm); }
-.note-composer:has(> .nc-toolbar-block:not([hidden])) > .nc-card { border-radius: var(--shape-sm) var(--shape-sm) 0 0; }
-.note-composer:has(> .nc-toolbar-block:not([hidden])) > .nc-toolbar-block { border-radius: 0 0 var(--shape-sm) var(--shape-sm); }
-#dlg-outils, #dlg-outils .outil-bloc { border-radius: var(--shape-sm); }
-/* 0.9275 : la <dialog> elle-même (rayon 28px + overflow:hidden) rognait les coins de .dns-card /
-   .dns-bottom-bar : même rayon que les cartes. */
-#dlg-note-simple { border-radius: var(--shape-sm); }
-/* 0.9277 : notask ouverte — base 20 % plus large que les autres boîtes (552 → 662px),
-   bouton « élargir » = ×1.70 de cette base (1126px). Tout part de --note-ouverte-l. */
-#dlg-note-simple { --note-ouverte-l: 662px; width: min(var(--note-ouverte-l), 92vw); }
-#dlg-note-simple.note-large { width: min(calc(var(--note-ouverte-l) * 1.7), 96vw); max-width: 96vw; }
