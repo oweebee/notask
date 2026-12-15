@@ -5597,3 +5597,9 @@ html:not(.mode-gris) .agenda-item::before { background: none; }
 .note-title-row > .note-icon svg, .icon-pick-btn svg {
   filter: drop-shadow(0 0 .8px rgba(0,0,0,.65)) drop-shadow(0 0 1.5px rgba(0,0,0,.65));
 }
+/* 0.9263 : barres de l'accueil (Rechercher, Créer une Notask, Notask Éclair…) : carrés arrondis
+   comme les cartes (--shape-sm). */
+.toolbar input[type=search], .toolbar input[type=text], .toolbar input[type=date] { border-radius: var(--shape-sm); }
+/* 0.9264 : noms des catégories (gauche) en blanc pur opaque — mode couleur
+   (en noir et blanc ils restent à la couleur de leur catégorie). */
+html:not(.mode-gris) #labels-list .label-item .label { color: #fff; }
