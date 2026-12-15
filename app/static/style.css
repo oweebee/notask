@@ -5434,15 +5434,15 @@ pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-n
 /* 0.9205 : bouton « affichage compact » = œil rond, ouvert (tout voir) /
    fermé (corps masqué), paupière animée. */
 .compact-btn {
-  flex: none; width: 1.35rem; height: 1.35rem; padding: .15rem; margin-left: .35rem; /* = .mode-gris-btn */
+  flex: none; width: 1.485rem; height: 1.485rem; padding: .1rem; margin-left: .35rem; /* 0.9207 : taille de l'ancien survol (×1.1) */
   box-sizing: border-box;
   display: grid; place-items: center;
-  border: 1px solid rgba(255, 255, 255, .18); border-radius: 50%;
-  background: rgba(255, 255, 255, .08); cursor: pointer;
+  border: none; border-radius: 50%;
+  background: #3a3740; cursor: pointer; /* disque plein, comme le bouton noir et blanc */
   color: var(--spoon-jaune);
   transition: color .25s, background .25s, transform .18s;
 }
-.compact-btn:hover { transform: scale(1.1); background: rgba(255, 255, 255, .14); }
+.compact-btn:hover { background: #4a4752; }
 .compact-btn svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .compact-btn .oeil-ouvert, .compact-btn .oeil-ferme {
   transform-box: view-box; transform-origin: 12px 12px;
