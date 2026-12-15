@@ -5424,3 +5424,8 @@ pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-n
   border: 1px solid rgba(255, 255, 255, .18);
   pointer-events: none;
 }
+
+/* 0.9200 : tailles harmonisées (demande) — corps des notasks 14px (cartes, composeur,
+   édition rapide, lignes à cocher), titres 16px (cartes et éditeurs). */
+.note h3, .title-in, #dlg-note-simple .dns-title-in { font-size: 1rem; }
+.note .body, .note ul.check li, .nc-content-editable, .dns-content-editable { font-size: .875rem; }
