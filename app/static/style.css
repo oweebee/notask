@@ -5456,7 +5456,7 @@ pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-n
    terminal des notasks masquées, pièces jointes). Restent : titre/icône,
    description, échéance, catégories et les boutons de survol.
    Une notask SANS titre ni icône garde son contenu (sinon carte vide). */
-html.mode-compact #notes-grid > .note:not(.search-hit):has(> .note-title-row) > :is(.body, ul.check, .term-slot, .note-attachments, .note-attach-files) { display: none !important; }
+html.mode-compact #notes-grid > .note:not(.search-hit):has(> .note-title-row) > :is(.body, ul.check, .term-slot, .term-mask, .note-attachments, .note-attach-files) { display: none !important; }
 
 /* 0.9209 : erreur de syntaxe probable (verifierCode) → bulle rouge EN BAS du bloc ;
    l'étiquette du langage, en haut, ne change pas. */
