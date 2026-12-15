@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9250';
+const APP_VERSION = '0.9253';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -12357,7 +12357,9 @@ function creerLigneAgendaGoogle(g, bucket) {
   // 0.9167 : en retard → rouge, en cours (aujourd'hui) → vert, comme les
   // notasks (.agenda-item.late / .today, fond !important sur l'inline).
   if (bucket === 'late' || bucket === 'today') btn.classList.add(bucket);
-  btn.style.background = hexToRgba(g.color, ATTENUATION_PASTILLE);
+  // 0.9253 : couleurs Google (claires) ramenées aux tons sombres de la palette des
+  // catégories : 30 % de noir mélangé AVANT la même atténuation que les catégories.
+  btn.style.background = `color-mix(in srgb, ${hexToRgba(g.color, ATTENUATION_PASTILLE)} 70%, rgba(0, 0, 0, ${ATTENUATION_PASTILLE}))`;
   const due = g.all_day
     ? formatDueRange(g.start + 'T00:00:00Z', g.end !== g.start ? g.end + 'T00:00:00Z' : null, true, true)
     : formatDueRange(g.start, g.end, false, true);

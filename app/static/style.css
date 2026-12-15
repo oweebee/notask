@@ -5570,3 +5570,8 @@ html.mode-gris .agenda-col .agenda-item .agenda-item-text { font-weight: 700; }
   text-shadow: -.64px -.64px .43px rgba(0,0,0,.8), .64px -.64px .43px rgba(0,0,0,.8), -.64px .64px .43px rgba(0,0,0,.8),
     .64px .64px .43px rgba(0,0,0,.8), 0 0 .86px rgba(0,0,0,.65);
 }
+/* 0.9252 : lignes d'échéances = MÊME teinte que les boutons de catégories (gauche).
+   Les deux reçoivent la couleur de la catégorie × ATTENUATION_PASTILLE (.58) en style inline
+   (app.js) — réglage unique, donc liés. Mais .agenda-item::before (background: inherit,
+   prévu pour le mode gris) doublait ce fond en mode couleur (≈ .82 d'opacité) : supprimé. */
+html:not(.mode-gris) .agenda-item::before { background: none; }
