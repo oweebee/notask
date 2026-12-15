@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9213';
+const APP_VERSION = '0.9215';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -3122,6 +3122,9 @@ $('#btn-mode-gris').addEventListener('click', () => {
   appliquerModeGris(actif);
   try { localStorage.setItem(GRAY_MODE_KEY, actif ? '1' : '0'); } catch { /* stockage refusé : reste actif pour la session */ }
   enregistrerPrefsCompte({ ui_gris: actif });
+  const b = $('#btn-mode-gris');
+  b.classList.add('vient-de-basculer');
+  b.addEventListener('mouseleave', () => b.classList.remove('vient-de-basculer'), { once: true });
 });
 
 $('#btn-compact')?.addEventListener('click', () => {
