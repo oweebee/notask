@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9266';
+const APP_VERSION = '0.9268';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -205,6 +205,53 @@ function appliquerCompact(actif) {
   try { actif = localStorage.getItem(COMPACT_KEY) === '1'; } catch { /* stockage refusé */ }
   appliquerCompact(actif);
 })();
+/* 0.9267 : menu de gauche replié en mode minimal (html.menu-mini), propre au
+   navigateur (dépend de la taille d'écran). Appliqué dès le chargement. */
+const MENU_MINI_KEY = 'notask_menu_mini';
+function appliquerMenuMini(actif) {
+  document.documentElement.classList.toggle('menu-mini', actif);
+  const b = document.getElementById('btn-drawer-mini');
+  if (b) {
+    const t = actif ? 'Déplier le menu' : 'Replier le menu';
+    b.title = t;
+    b.setAttribute('aria-label', t);
+  }
+  return actif;
+}
+(() => {
+  let actif = false;
+  try { actif = localStorage.getItem(MENU_MINI_KEY) === '1'; } catch { /* */ }
+  appliquerMenuMini(actif);
+})();
+document.getElementById('btn-drawer-mini')?.addEventListener('click', () => {
+  const actif = appliquerMenuMini(!document.documentElement.classList.contains('menu-mini'));
+  try { localStorage.setItem(MENU_MINI_KEY, actif ? '1' : '0'); } catch { /* */ }
+  setTimeout(() => { if (typeof layoutMosaic === 'function') layoutMosaic(); }, 30);
+});
+
+/* 0.9268 : même repli pour la colonne d'échéances à droite (html.agenda-mini). */
+const AGENDA_MINI_KEY = 'notask_agenda_mini';
+function appliquerAgendaMini(actif) {
+  document.documentElement.classList.toggle('agenda-mini', actif);
+  const b = document.getElementById('btn-agenda-mini');
+  if (b) {
+    const t = actif ? 'Déplier les échéances' : 'Replier les échéances';
+    b.title = t;
+    b.setAttribute('aria-label', t);
+  }
+  return actif;
+}
+(() => {
+  let actif = false;
+  try { actif = localStorage.getItem(AGENDA_MINI_KEY) === '1'; } catch { /* */ }
+  appliquerAgendaMini(actif);
+})();
+document.getElementById('btn-agenda-mini')?.addEventListener('click', () => {
+  const actif = appliquerAgendaMini(!document.documentElement.classList.contains('agenda-mini'));
+  try { localStorage.setItem(AGENDA_MINI_KEY, actif ? '1' : '0'); } catch { /* */ }
+  setTimeout(() => { if (typeof layoutMosaic === 'function') layoutMosaic(); }, 30);
+});
+
 function appliquerPrefsCompte(u) {
   if (!u) return;
   if (typeof u.ui_gris === 'boolean') {
@@ -4133,6 +4180,9 @@ function renderLabelsDrawer() {
       + (state.labelFilters.has(l.id) ? ' active' : '')
       + (l.hidden ? ' label-item-hidden' : '');
     btn.dataset.id = l.id;
+    // 0.9267 : menu replié — nom en infobulle, initiale affichée dans la pastille.
+    btn.title = l.name;
+    btn.dataset.initiale = (l.name || '?').trim().charAt(0).toUpperCase();
     // Couleur en style inline plutôt qu'en classe .c-* : une classe a la même
     // spécificité CSS que .drawer-item:hover, qui l'écrasait donc au survol
     // (la couleur ne restait visible qu'en dehors du survol). Un style inline
@@ -4590,6 +4640,27 @@ function animerReorganisationApresMasquage(grid, positionsAvant) {
   }
 }
 
+const COLS_REF_KEY = 'notask_cols_ref';
+function colonnesAvecMenusReplies(colsAuto) {
+  const html = document.documentElement;
+  const largeur = window.innerWidth >= 861;
+  const avecAgenda = !!document.querySelector('.shell.has-agenda');
+  const bonus = largeur ? (html.classList.contains('menu-mini') ? 1 : 0)
+    + (avecAgenda && html.classList.contains('agenda-mini') ? 1 : 0) : 0;
+  const cle = `${window.innerWidth}|${avecAgenda ? 1 : 0}`;
+  let ref = {};
+  try { ref = JSON.parse(localStorage.getItem(COLS_REF_KEY) || '{}'); } catch { ref = {}; }
+  if (!bonus) {
+    if (ref[cle] !== colsAuto) {
+      ref = { [cle]: colsAuto }; // une seule référence suffit (fenêtre courante)
+      try { localStorage.setItem(COLS_REF_KEY, JSON.stringify(ref)); } catch { /* */ }
+    }
+    return colsAuto;
+  }
+  // Pas de référence pour cette largeur de fenêtre : on ne fait pas mieux que l'automatique.
+  return typeof ref[cle] === 'number' ? Math.max(colsAuto, ref[cle] + bonus) : colsAuto;
+}
+
 function poserMosaique(grid, cartes, stack, instant) {
   if (!grid) return;
   if (instant) grid.classList.add('mosaic-instant');
@@ -4600,7 +4671,10 @@ function poserMosaique(grid, cartes, stack, instant) {
   const containerWidth = grid.clientWidth;
   if (containerWidth <= 0) return; // conteneur pas encore mesurable (onglet en fond, etc.)
 
-  const cols = Math.max(1, Math.floor((containerWidth + gap) / (minCol + gap)));
+  let cols = Math.max(1, Math.floor((containerWidth + gap) / (minCol + gap)));
+  // 0.9268 : chaque menu replié (gauche / droite) = exactement UNE colonne de plus que la
+  // même fenêtre menus dépliés (référence mémorisée quand les menus sont dépliés).
+  if (grid.id === 'notes-grid') cols = colonnesAvecMenusReplies(cols);
   const colWidth = (containerWidth - gap * (cols - 1)) / cols;
   const heights = new Array(cols).fill(0);
 

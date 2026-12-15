@@ -17,7 +17,7 @@
      texte au chargement. -->
 <link rel="preload" href="/static/fonts/Px437_IBM_VGA_8x16.ttf" as="font" type="font/ttf" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=2.9266">
+<link rel="stylesheet" href="/static/style.css?v=2.9268">
 
 <!-- PWA : installabilité (manifest) + couleurs de barre système, cohérentes
      avec --md-surface en CSS (#141218). apple-touch-icon pointe vers un
@@ -122,6 +122,10 @@
          (voir app.js). -->
     <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
     <aside class="drawer">
+      <!-- 0.9267 : repli discret du menu en mode minimal (icônes + pastilles de catégories). -->
+      <button type="button" class="drawer-mini-btn" id="btn-drawer-mini" aria-label="Replier le menu" title="Replier le menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <!-- Teinte jaune/bleue = repère de navigation (couleurs des deux
            cuillères du logo), ne concerne que ce menu — les notes elles-
            mêmes gardent leur propre palette de 21 couleurs, inchangée. -->
@@ -399,6 +403,10 @@
        prise sur les marges de part et d'autre de la mosaïque, pas sur sa
        propre largeur (voir la grille .shell dans style.css). -->
   <aside class="agenda-col" id="agenda-col" hidden>
+    <!-- 0.9268 : repli discret de la colonne d'échéances. -->
+    <button type="button" class="drawer-mini-btn agenda-mini-btn" id="btn-agenda-mini" aria-label="Replier les échéances" title="Replier les échéances">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <div id="agenda-content"></div>
     <div class="empty agenda-empty" id="agenda-empty" hidden>Aucune échéance à venir.</div>
   </aside>
@@ -880,6 +888,6 @@
 </dialog>
 
 <script src="/static/vendor/highlight.min.js?v=11.12.0"></script>
-<script src="/static/app.js?v=0.9266"></script>
+<script src="/static/app.js?v=0.9268"></script>
 </body>
 </html>
