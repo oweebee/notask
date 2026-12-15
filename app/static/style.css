@@ -31,7 +31,7 @@ html.mode-gris #labels-list > *:not(.label-row),
 html.mode-gris #labels-list .label-row > *:not(.label-item),
 html.mode-gris #labels-list .label-item > *:not(.label) { filter: grayscale(1); }
 html.mode-gris #labels-list .label-item { background: rgba(255, 255, 255, .08) !important; }
-html.mode-gris #labels-list .label-item .label { color: var(--cat-hex, inherit); font-weight: 700; /* 0.9215 : contour lissé (ombres floues au lieu de text-stroke, crénelé) */ text-shadow: -1px -1px 1px rgba(0,0,0,.65), 1px -1px 1px rgba(0,0,0,.65), -1px 1px 1px rgba(0,0,0,.65), 1px 1px 1px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.65); }
+html.mode-gris #labels-list .label-item .label { color: var(--cat-hex, inherit); font-weight: 700; /* 0.9216 : contour lissé (ombres floues au lieu de text-stroke, crénelé) */ text-shadow: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65), 1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65); }
 html.mode-gris .drawer-item:not(.label-item) > *:not(svg) { filter: grayscale(1); }
 
 /* Reste de la coquille (fond du menu mobile) : grisé en bloc. La colonne
@@ -52,7 +52,7 @@ html.mode-gris .notes-grid > *:not(.note) { filter: grayscale(1); }
 html.mode-gris .note > *:not(.note-title-row):not(.body) { filter: grayscale(1); }
 html.mode-gris .note-title-row > *:not(.note-icon):not(h3) { filter: grayscale(1); }
 /* 0.9169 : titre de la carte à la couleur de sa catégorie (--cat-hex posé par renderNotes). */
-html.mode-gris .note-title-row > h3 { color: var(--cat-hex, inherit); /* 0.9215 : contour lissé (ombres floues au lieu de text-stroke, crénelé) */ text-shadow: -1px -1px 1px rgba(0,0,0,.65), 1px -1px 1px rgba(0,0,0,.65), -1px 1px 1px rgba(0,0,0,.65), 1px 1px 1px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.65); }
+html.mode-gris .note-title-row > h3 { color: var(--cat-hex, inherit); /* 0.9216 : contour lissé (ombres floues au lieu de text-stroke, crénelé) */ text-shadow: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65), 1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65); }
 /* Fond coloré de la carte (posé par .c-XX directement sur .note) : copié
    sur ::before (background: inherit) plutôt que grisé sur .note lui-même
    — .note reste un ancêtre protégé de .note-icon. ::before, lui, n'a
@@ -5493,4 +5493,10 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
 ::highlight(code-erreur) {
   background-color: rgba(231, 72, 86, .45); color: #fff;
   text-decoration: underline wavy #ff8a8a;
+}
+
+/* 0.9217 : ESSAI TEMPORAIRE (demande) — même contour lissé qu'en noir et blanc, en mode couleur. */
+.note-title-row > h3, #labels-list .label-item .label {
+  text-shadow: -1px -1px 1.6px rgba(0,0,0,.65), 1px -1px 1.6px rgba(0,0,0,.65), -1px 1px 1.6px rgba(0,0,0,.65),
+    1px 1px 1.6px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.65);
 }
