@@ -5546,11 +5546,17 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
 /* 0.9236 : colonne d'échéances à droite (titres de groupes, titres et dates des lignes) :
    contour noir d'origine à 75 % de sa taille (décalage .75px, flou 1.2px, halo 2.25px), opacité 65 %. */
 .agenda-col .agenda-group > h2, .agenda-col .agenda-item-text, .agenda-col .agenda-item-due {
-  text-shadow: -.75px -.75px .3px rgba(0,0,0,.8), .75px -.75px .3px rgba(0,0,0,.8), -.75px .75px .3px rgba(0,0,0,.8),
-    .75px .75px .3px rgba(0,0,0,.8), 0 0 .6px rgba(0,0,0,.65); /* 0.9246 : cœur 80 %, peu lissé (~2/10) */
+  text-shadow: -.75px -.75px .5px rgba(0,0,0,.8), .75px -.75px .5px rgba(0,0,0,.8), -.75px .75px .5px rgba(0,0,0,.8),
+    .75px .75px .5px rgba(0,0,0,.8), 0 0 1px rgba(0,0,0,.65); /* 0.9248 : cœur 80 %, lissage ~3/10 */
 }
 /* 0.9245 : dates des échéances — cœur 65 %, peu lissé (~2/10) : flou .3px, halo .6px. */
 .agenda-col .agenda-item-due {
   text-shadow: -.75px -.75px .3px rgba(0,0,0,.65), .75px -.75px .3px rgba(0,0,0,.65), -.75px .75px .3px rgba(0,0,0,.65),
     .75px .75px .3px rgba(0,0,0,.65), 0 0 .6px rgba(0,0,0,.65);
 }
+/* 0.9247 : noms des catégories (gauche) = même contour que les titres d'échéances (droite). */
+#labels-list .label-item .label, html.mode-gris #labels-list .label-item .label {
+  text-shadow: -.75px -.75px .5px rgba(0,0,0,.8), .75px -.75px .5px rgba(0,0,0,.8), -.75px .75px .5px rgba(0,0,0,.8),
+    .75px .75px .5px rgba(0,0,0,.8), 0 0 1px rgba(0,0,0,.65);
+}
+/* 0.9248 : titres d'échéances + noms de catégories : lissage ~3/10 (flou .5px, halo 1px). */
