@@ -3432,8 +3432,9 @@ dialog::backdrop { background: rgba(0,0,0,.5); }
   font-family: "Px437 IBM VGA", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* 16px : taille native de la grille 8x16, seule à rendre la police nette
      (voir @font-face en tête de fichier). 0.9163 : 18px → 16px (−2, demande).
-     0.9199 : 14px sur demande (la police pixel perd un peu de netteté hors 16px). */
-  font-size: .875rem;
+     0.9199 : 14px sur demande (la police pixel perd un peu de netteté hors 16px).
+     0.9202 : 12px (essai, demande). */
+  font-size: .75rem;
   line-height: 1.5;
   background: rgba(230,224,233,.10);
   padding: .5rem .625rem;
@@ -5428,7 +5429,7 @@ pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-n
 /* 0.9200 : tailles harmonisées (demande) — corps des notasks 14px (cartes, composeur,
    édition rapide, lignes à cocher), titres 16px (cartes et éditeurs). */
 .note h3, .title-in, #dlg-note-simple .dns-title-in { font-size: 1rem; }
-.note .body, .note ul.check li, .nc-content-editable, .dns-content-editable { font-size: .875rem; }
+.note .body, .note ul.check li, .nc-content-editable, .dns-content-editable { font-size: .75rem; } /* 0.9202 : 12px (essai) */
 
 /* 0.9201 : bouton « affichage compact » (à côté du bouton noir et blanc). */
 .compact-btn {
