@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9286';
+const APP_VERSION = '0.9287';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -6339,7 +6339,7 @@ function protegerBlocsCode(zone) {
     return fin.toString().replace(/​/g, '');
   };
 
-  /* 0.9286 : même traitement pour le clavier physique (keydown, cle) et
+  /* 0.9285 : même traitement pour le clavier physique (keydown, cle) et
      pour les claviers tactiles Android, qui envoient keydown « Unidentified »
      (229) : on se rabat alors sur beforeinput (inputType → touche). Une
      touche déjà traitée au keydown (preventDefault) ne produit pas de
@@ -9485,10 +9485,37 @@ function resembleCommande(texte) {
     && !/[.:!?]$/.test(l.replace(/[a-z]:\\?$/i, '')));
 }
 
+/* 0.9287 : highlight.js (138 Ko) n'est plus chargé au démarrage, seulement
+   à la première notask qui contient du code ; on recolore ensuite les zones en attente. */
+const SELECTEUR_CODE_A_COLORER = 'pre.note-code-block > code, code.note-code-inline';
+let chargementHljs = null;
+const zonesEnAttenteHljs = new Set();
+function chargerHljs() {
+  if (!chargementHljs) {
+    chargementHljs = new Promise((ok, ko) => {
+      const s = document.createElement('script');
+      s.src = '/static/vendor/highlight.min.js?v=11.12.0';
+      s.onload = ok;
+      s.onerror = () => { chargementHljs = null; ko(new Error('highlight.js introuvable')); };
+      document.head.appendChild(s);
+    });
+  }
+  return chargementHljs;
+}
+
 function colorerBlocsCode(root) {
-  if (!root || typeof hljs === 'undefined') return;
+  if (!root) return;
+  if (typeof hljs === 'undefined') {
+    if (!root.querySelector(SELECTEUR_CODE_A_COLORER)) return;
+    zonesEnAttenteHljs.add(root);
+    chargerHljs().then(() => {
+      zonesEnAttenteHljs.forEach((z) => { if (z.isConnected) colorerBlocsCode(z); });
+      zonesEnAttenteHljs.clear();
+    }).catch((e) => log.warn('code', e.message));
+    return;
+  }
   // 0.9196 : aussi le code « en ligne » (affiché en bloc, une seule ligne : commandes courtes).
-  root.querySelectorAll('pre.note-code-block > code, code.note-code-inline').forEach((code) => {
+  root.querySelectorAll(SELECTEUR_CODE_A_COLORER).forEach((code) => {
     if (code.dataset.colore === '1') return;
     const enLigne = code.classList.contains('note-code-inline');
     if (enLigne && code.closest('pre')) return;
