@@ -5088,7 +5088,7 @@ body.quick-capture #nc-content { flex: 1; min-height: 30vh; }
   box-shadow: 0 2px 8px rgba(0,0,0,.35);
 }
 .cal-tg-sel.relache { animation: cal-sel-relache .35s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes cal-sel-in { from { opacity: 0; transform: scaleY(.6); } to { opacity: 1; transform: none; } }
+@keyframes cal-sel-in { /* 0.9283 : gélatine */ 0% { opacity: 0; transform: scale(.94, .5); } 45% { opacity: 1; transform: scale(1.03, 1.08); } 70% { transform: scale(.99, .97); } 100% { opacity: 1; transform: none; } }
 @keyframes cal-sel-relache { 0% { transform: scale(1); } 40% { transform: scale(1.03, 1.06); } 100% { transform: scale(1); } }
 .cal-ev {
   position: absolute; overflow: hidden;
@@ -5176,8 +5176,8 @@ body.quick-capture #nc-content { flex: 1; min-height: 30vh; }
 .cal-opts-btn.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
 .cal-opts { flex: 1; min-height: 0; overflow-y: auto; padding: .5rem .25rem; max-width: 720px; }
 .cal-opts[hidden], .cal-body[hidden] { display: none; }
-.cal-opts-entree { animation: cal-opts-in .28s cubic-bezier(.2, 0, 0, 1) both; }
-@keyframes cal-opts-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.cal-opts-entree { animation: cal-opts-in .5s cubic-bezier(.3, .9, .4, 1) both; transform-origin: 50% 0; }
+@keyframes cal-opts-in { /* 0.9283 : gélatine */ 0% { opacity: 0; transform: translateY(-10px) scale(.96, .6); } 40% { opacity: 1; transform: translateY(2px) scale(1.02, 1.06); } 65% { transform: translateY(-1px) scale(.99, .98); } 100% { opacity: 1; transform: none; } }
 .cal-opts-title { margin: 0 0 .75rem; font-size: 1rem; font-weight: 500; }
 .cal-opts-switch { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; cursor: pointer; }
 .cal-opts-table {
@@ -5470,7 +5470,7 @@ pre.note-code-block[data-langue-nom] > code, code.note-code-inline[data-langue-n
 
 /* --- Tailles de police --- */
 .note h3, .title-in, #dlg-note-simple .dns-title-in { font-size: .875rem; }                       /* titres 14px */
-.note .body, .note ul.check li, .nc-content-editable, .dns-content-editable { font-size: .75rem; } /* corps 12px */
+.note .body, .note ul.check li, .nc-content-editable, .dns-content-editable, .note .description { font-size: .75rem; } /* corps + description 12px */
 .agenda-col .agenda-item .agenda-item-text { font-size: .75rem; font-weight: 500; }                 /* lignes d'échéances 12px */
 html.mode-gris .agenda-col .agenda-item .agenda-item-text { font-weight: 700; }
 
@@ -5646,3 +5646,42 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
 .dns-elargir-btn .fl-int, .dns-elargir-btn.actif .fl-ext { opacity: 0; }
 .dns-elargir-btn.actif .fl-int { opacity: 1; }
 #dlg-note-simple .title-row { padding-right: 2.25rem; }
+
+/* ======================================================================
+   0.9283 — ANIMATIONS ORGANIQUES PARTAGÉES (écrasement / étirement + rebond)
+   ====================================================================== */
+/* Toucher (rejouerAnimation(el, 'anim-tap'), voir SELECTEUR_TAP_GELATINE dans app.js). */
+@keyframes gel-tap {
+  0%   { transform: scale(1, 1); }
+  25%  { transform: scale(.94, 1.05); }
+  50%  { transform: scale(1.04, .96); }
+  72%  { transform: scale(.985, 1.015); }
+  100% { transform: scale(1, 1); }
+}
+.anim-tap { animation: gel-tap .42s cubic-bezier(.3, .9, .4, 1); }
+/* Repli / dépli des menus : colonnes de la grille animées avec dépassement, puis le menu rebondit. */
+@media (min-width: 861px) {
+  .shell { transition: grid-template-columns .5s cubic-bezier(.34, 1.4, .5, 1); }
+}
+@keyframes gel-repli {
+  0%   { transform: scale(1, 1); }
+  30%  { transform: scale(.9, 1.03); }
+  55%  { transform: scale(1.05, .985); }
+  78%  { transform: scale(.985, 1.005); }
+  100% { transform: scale(1, 1); }
+}
+.drawer.anim-repli { animation: gel-repli .55s cubic-bezier(.3, .9, .4, 1); transform-origin: 0 50%; }
+.agenda-col.anim-repli { animation: gel-repli .55s cubic-bezier(.3, .9, .4, 1); transform-origin: 100% 50%; }
+/* Sélecteur de date (cal-popup) : surgit en gélatine depuis le haut. */
+@keyframes gel-pop-haut {
+  0%   { opacity: 0; transform: scale(.7, .35); }
+  35%  { opacity: 1; transform: scale(1.04, 1.08); }
+  58%  { transform: scale(.97, .97); }
+  80%  { transform: scale(1.01, 1.01); }
+  100% { opacity: 1; transform: scale(1, 1); }
+}
+.cal-popup { animation: gel-pop-haut .5s cubic-bezier(.3, .9, .4, 1) both; transform-origin: 50% 0; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-tap, .drawer.anim-repli, .agenda-col.anim-repli, .cal-popup { animation: none; }
+  .shell { transition: none; }
+}

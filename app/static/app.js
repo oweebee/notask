@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9282';
+const APP_VERSION = '0.9284';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -212,6 +212,25 @@ function creerBascule({ nom, classe, cible, bouton, titres, cleLocale, champComp
 }
 const relayoutMosaique = () => setTimeout(() => { if (typeof layoutMosaic === 'function') layoutMosaic(); }, 30);
 
+/* 0.9283 : animations « organiques » partagées (gélatine : écrasement /
+   étirement avec rebond, mêmes courbes que les dialogues et le composeur).
+   rejouerAnimation(el, classe) relance une animation CSS à chaque appel. */
+function rejouerAnimation(el, classe) {
+  if (!el) return;
+  el.classList.remove(classe);
+  void el.offsetWidth;
+  el.classList.add(classe);
+  el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
+}
+// Repli / dépli d'un menu : le menu « rebondit » en se rangeant.
+const rebondMenu = (sel) => () => { rejouerAnimation(document.querySelector(sel), 'anim-repli'); relayoutMosaique(); };
+// Toucher d'un élément cliquable (menus, échéances, RDV et cases de Calendritasks) : petite gélatine.
+const SELECTEUR_TAP_GELATINE = '.drawer-item, .agenda-item, .cal-chip, .cal-ev, .cal-row, .cal-day, .cal-segmented button, .cal-nav, .cal-add-btn, .top-entry, .label-chip';
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest?.(SELECTEUR_TAP_GELATINE);
+  if (el && !e.target.closest('input, textarea, [contenteditable="true"]')) rejouerAnimation(el, 'anim-tap');
+}, { passive: true });
+
 creerBascule({ nom: 'gris', classe: 'mode-gris', bouton: 'btn-mode-gris', cleLocale: 'notask_gray_mode',
   champCompte: 'ui_gris',
   // Après un clic : pas de nouvel « envahissement » du bouton tant que la souris reste dessus.
@@ -219,9 +238,9 @@ creerBascule({ nom: 'gris', classe: 'mode-gris', bouton: 'btn-mode-gris', cleLoc
 creerBascule({ nom: 'compact', classe: 'mode-compact', bouton: 'btn-compact', cleLocale: 'notask_compact',
   champCompte: 'ui_compact', titres: ['Affichage compact (titres seulement)', 'Affichage complet des notasks'] });
 creerBascule({ nom: 'menuMini', classe: 'menu-mini', bouton: 'btn-drawer-mini', cleLocale: 'notask_menu_mini',
-  titres: ['Replier le menu', 'Déplier le menu'], apres: relayoutMosaique });
+  titres: ['Replier le menu', 'Déplier le menu'], apres: rebondMenu('.drawer') });
 creerBascule({ nom: 'agendaMini', classe: 'agenda-mini', bouton: 'btn-agenda-mini', cleLocale: 'notask_agenda_mini',
-  titres: ['Replier les échéances', 'Déplier les échéances'], apres: relayoutMosaique });
+  titres: ['Replier les échéances', 'Déplier les échéances'], apres: rebondMenu('.agenda-col') });
 creerBascule({ nom: 'noteLarge', classe: 'note-large', cible: 'dlg-note-simple', bouton: 'dns-elargir',
   titres: ['Élargir la notask (×1,7)', 'Largeur normale'] });
 // Chaque notask s'ouvre à la largeur normale.
@@ -2852,6 +2871,7 @@ function enterApp() {
   switchView('notes');
   if (state.user.must_change_password) {
     $('#dlg-password').showModal();
+    animerOuvertureDialogue($('#dlg-password'));
     msg($('#dp-msg'), 'Votre mot de passe a été défini par un administrateur. Choisissez-en un nouveau.', 'ok');
   }
 
@@ -11192,6 +11212,7 @@ async function openImageEditor(att, note, source) {
     imgEditorSetBackground(imgEditor.bg);
     imgEditor.history = [ctx.getImageData(0, 0, canvas.width, canvas.height)];
     $('#dlg-image-editor').showModal();
+    animerOuvertureDialogue($('#dlg-image-editor'));
     // Retour mobile = même geste que le clic en dehors de la boîte :
     // enregistre puis ferme (voir imgEditorSaveAndClose() plus bas).
     suivreAvecHistorique($('#dlg-image-editor'), imgEditorSaveAndClose);
@@ -11216,6 +11237,7 @@ function openWhiteboard(note, source) {
   // occupe toute la place, sans bandes noires autour.
   dlg.classList.add('board-mode');
   dlg.showModal();
+  animerOuvertureDialogue(dlg);
   // Retour mobile : idem openImageEditor() ci-dessus.
   suivreAvecHistorique(dlg, imgEditorSaveAndClose);
 
@@ -11939,6 +11961,7 @@ function openHistoryDialog(note) {
   $('#history-footer').hidden = true;
   $('#history-empty').hidden = true;
   $('#dlg-history').showModal();
+  animerOuvertureDialogue($('#dlg-history'));
   loadHistoryList();
 }
 
@@ -13898,6 +13921,7 @@ $('#btn-new-user').addEventListener('click', () => {
   $('#du-name').value = ''; $('#du-pw').value = ''; $('#du-admin').checked = false;
   msg($('#du-msg'), '');
   $('#dlg-user').showModal();
+  animerOuvertureDialogue($('#dlg-user'));
 });
 
 /* --------------------- Identifiants Google personnels --------------------
@@ -15393,6 +15417,7 @@ function ouvrirChangementMotDePasse() {
   $('#dp-current').value = ''; $('#dp-new').value = ''; $('#dp-new2').value = '';
   msg($('#dp-msg'), '');
   $('#dlg-password').showModal();
+  animerOuvertureDialogue($('#dlg-password'));
 }
 
 $('#dp-cancel').addEventListener('click', () => $('#dlg-password').close());
