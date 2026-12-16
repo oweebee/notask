@@ -33,7 +33,7 @@ from urllib.parse import urlencode
 import httpx
 from sqlmodel import Session, select
 
-from app.models import GoogleAccount, GoogleAppConfig, GoogleUserAppConfig, Note, NoteItem, User, utcnow
+from app.models import GoogleAccount, GoogleAppConfig, GoogleUserAppConfig, Label, Note, NoteItem, User, utcnow
 
 log = logging.getLogger("notask.google_calendar")
 
@@ -323,6 +323,27 @@ def _app_base_url(session: Session) -> Optional[str]:
     return None
 
 
+# 0.9288 : décision utilisateur — l'événement prend la couleur de la PREMIÈRE
+# catégorie de la notask (sinon couleur de l'agenda Google). Google n'accepte que
+# 11 couleurs d'événement (colorId) : correspondance au plus proche, approximative.
+COULEUR_GOOGLE_PAR_CATEGORIE = {
+    "red": "11", "coral": "4", "orange": "6", "amber": "5", "yellow": "5",
+    "lime": "2", "green": "10", "emerald": "10", "teal": "7", "cyan": "7",
+    "blue": "9", "indigo": "9", "violet": "1", "purple": "3", "magenta": "3",
+    "pink": "4", "rose": "4", "brown": "6", "slate": "8", "grey": "8",
+    "navy": "9", "olive": "2",
+}
+
+
+def _couleur_google(note_id: int, session: Session) -> Optional[str]:
+    note = session.get(Note, note_id)
+    for label_id in (note.label_ids if note else None) or []:
+        label = session.get(Label, label_id)
+        if label is not None and label.user_id == note.user_id:
+            return COULEUR_GOOGLE_PAR_CATEGORIE.get(label.color or "")
+    return None
+
+
 def _event_body(title: str, due_at: datetime, kind: str, ref_id: int, note_id: int, session: Session,
                 due_end_at: Optional[datetime] = None, all_day: bool = False) -> Dict[str, Any]:
     if all_day:
@@ -386,6 +407,8 @@ def _event_body(title: str, due_at: datetime, kind: str, ref_id: int, note_id: i
         # est l'identifiant de la ligne, qui n'a pas d'écran à elle — le lien
         # doit ouvrir la notask qui la contient.
         body["description"] = f"Ouvrir dans notask : {base}/?notask={note_id}"
+    # None explicite : en PATCH, efface une couleur posée avant (catégorie retirée).
+    body["colorId"] = _couleur_google(note_id, session)
     return body
 
 
@@ -403,7 +426,7 @@ def create_event(account: GoogleAccount, session: Session, title: str, due_at: d
             resp = client.post(
                 _events_url(account),
                 headers={"Authorization": f"Bearer {token}"},
-                json=_event_body(title, due_at, kind, ref_id, note_id, session, due_end_at, all_day),
+                json={k: v for k, v in _event_body(title, due_at, kind, ref_id, note_id, session, due_end_at, all_day).items() if v is not None},  # création : pas de colorId nul
             )
             resp.raise_for_status()
             return resp.json().get("id")

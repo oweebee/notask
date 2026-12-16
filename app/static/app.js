@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9287';
+const APP_VERSION = '0.9288';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -14112,6 +14112,9 @@ async function collecterExport(progres) {
       // restait à faire.
       done: !!n.done,
       is_checklist: n.is_checklist, due_at: n.due_at, icon: n.icon,
+      // 0.9288 : décision utilisateur — notasks masquées INCLUSES (contenu lisible
+      // dans l'archive, chiffrée par son mot de passe) ; le marqueur suit pour l'import.
+      masked: !!n.masked,
       due_end_at: n.due_end_at || null, all_day: !!n.all_day, recur: n.recur || null,
       label_ids: n.label_ids || [],
       trashed: !!n.trashed_at,
@@ -15289,6 +15292,7 @@ $('#import-file').addEventListener('change', async () => {
           recur: n.due_at ? (n.recur || null) : null,
           calendar_title: n.due_at ? (n.title || '') : null,
           icon: n.icon || null,
+          masked: !!n.masked,
           label_ids: (n.label_ids || [])
             .map((ancienId) => parNom.get(nomParAncienId.get(ancienId)))
             .filter((v) => v !== undefined),
