@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9284';
+const APP_VERSION = '0.9286';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -6339,7 +6339,12 @@ function protegerBlocsCode(zone) {
     return fin.toString().replace(/​/g, '');
   };
 
-  zone.addEventListener('keydown', (e) => {
+  /* 0.9286 : même traitement pour le clavier physique (keydown, cle) et
+     pour les claviers tactiles Android, qui envoient keydown « Unidentified »
+     (229) : on se rabat alors sur beforeinput (inputType → touche). Une
+     touche déjà traitée au keydown (preventDefault) ne produit pas de
+     beforeinput : pas de double traitement. */
+  const gerer = (cle, e) => {
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     const sel = getSelection();
     if (!sel.rangeCount || !sel.isCollapsed) return;
@@ -6348,7 +6353,7 @@ function protegerBlocsCode(zone) {
     const o = r.startOffset;
     const dansBloc = blocContenant(c);
 
-    if (e.key === 'Backspace') {
+    if (cle === 'Backspace') {
       if (dansBloc) {
         // Bloc devenu vide : Retour arrière le retire.
         if (!texteBloc(dansBloc)) {
@@ -6380,7 +6385,7 @@ function protegerBlocsCode(zone) {
       return;
     }
 
-    if (e.key === 'Delete') {
+    if (cle === 'Delete') {
       if (dansBloc) {
         if (resteDansBloc(dansBloc, r) !== '') return;
         e.preventDefault();
@@ -6404,7 +6409,7 @@ function protegerBlocsCode(zone) {
     }
 
     // Sortir d'un bloc de code / archive placé en fin de texte.
-    if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && dansBloc) {
+    if ((cle === 'ArrowDown' || cle === 'ArrowRight') && dansBloc) {
       if (resteDansBloc(dansBloc, r) !== '') return;
       const suite = dansBloc.nextSibling;
       const suiteVide = !suite || (suite.nodeType === Node.TEXT_NODE && suite.data.replace(/[​]/g, '') === '' && !suite.nextSibling);
@@ -6416,7 +6421,7 @@ function protegerBlocsCode(zone) {
 
     // Entrée dans un bloc de code : saut de ligne en TEXTE (Chrome y posait des
     // <br>) ; sur une ligne VIDE en fin de bloc, Entrée fait sortir du bloc.
-    if (e.key === 'Enter' && !e.shiftKey && dansBloc && dansBloc.tagName === 'PRE') {
+    if (cle === 'Enter' && !e.shiftKey && dansBloc && dansBloc.tagName === 'PRE') {
       e.preventDefault();
       const code = dansBloc.querySelector('code') || dansBloc;
       let t = c;
@@ -6445,7 +6450,7 @@ function protegerBlocsCode(zone) {
     }
 
     // Tab dans un bloc de code : tabulation, pas de changement de focus.
-    if (e.key === 'Tab' && !e.shiftKey && dansBloc && dansBloc.tagName === 'PRE') {
+    if (cle === 'Tab' && !e.shiftKey && dansBloc && dansBloc.tagName === 'PRE') {
       e.preventDefault();
       document.execCommand('insertText', false, '\t');
       return;
@@ -6453,7 +6458,7 @@ function protegerBlocsCode(zone) {
 
     // Sortir d'un effet EN LIGNE (code, couleur, gras, lien, archive…) quand
     // rien ne le suit sur la ligne : → place le curseur juste après.
-    if (e.key === 'ArrowRight' && c.nodeType === Node.TEXT_NODE && o === c.data.replace(/​+$/, '').length) {
+    if (cle === 'ArrowRight' && c.nodeType === Node.TEXT_NODE && o === c.data.replace(/​+$/, '').length) {
       let haut = null;
       for (let n = c; n && n.parentNode && n !== zone && n.parentNode !== zone; n = n.parentNode) {
         if (!rienApres(n)) return;
@@ -6463,6 +6468,12 @@ function protegerBlocsCode(zone) {
       e.preventDefault();
       sortirApres(haut, false);
     }
+  };
+  zone.addEventListener('keydown', (e) => gerer(e.key, e));
+  const TOUCHE_DEPUIS_SAISIE = { deleteContentBackward: 'Backspace', deleteContentForward: 'Delete', insertParagraph: 'Enter' };
+  zone.addEventListener('beforeinput', (e) => {
+    const cle = TOUCHE_DEPUIS_SAISIE[e.inputType];
+    if (cle && e.cancelable) gerer(cle, e);
   });
 }
 /* Interstice entre #dns-content et les labels (voir activerClicEntreChamps) :

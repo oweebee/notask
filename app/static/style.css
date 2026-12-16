@@ -970,7 +970,7 @@ header.topbar .who {
    (voir switchView() dans app.js) : sur les autres vues (tâches, corbeille,
    comptes), il n'y a qu'une seule page, pas de carrousel à faire. */
 @media (max-width: 860px) {
-  .shell, .shell.has-agenda { grid-template-columns: 1fr; }
+  .shell, .shell.has-agenda { grid-template-columns: minmax(0, 1fr); /* 0.9286 : 1fr laissait le Kanban élargir la page */ }
   .mobile-menu-btn { display: flex; }
 
   .shell.has-agenda {
@@ -5685,3 +5685,12 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
   .anim-tap, .drawer.anim-repli, .agenda-col.anim-repli, .cal-popup { animation: none; }
   .shell { transition: none; }
 }
+/* 0.9286 : mobile — la barre du haut débordait (390 → 456px) et le Kanban élargissait la page. */
+@media (max-width: 480px) {
+  header.topbar { gap: .5rem; }
+  header.topbar .brand { display: none; }
+  .top-entry { padding: .4rem .7rem; }
+  .compact-btn { margin-left: 0; }
+}
+#view-calendar, #view-calendar .cal-card, #view-calendar .cal-body { min-width: 0; max-width: 100%; }
+#view-calendar .cal-body.kanban { overflow-x: auto; }

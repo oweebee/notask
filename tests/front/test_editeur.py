@@ -91,3 +91,19 @@ def test_detection_langage(page, code, langue):
 def test_verification_syntaxe(page, code, erreur):
     _, err, _ = _colorer(page, code)
     assert bool(err) == erreur, err
+
+
+@pytest.mark.parametrize("texte,aiguille,ou,saisie,ok", [
+    # Clavier tactile Android : keydown « Unidentified », seul beforeinput porte l'action.
+    ("```b```\nsuite", "suite", "debut", "deleteContentBackward", lambda r: "suite" in r and not DANS_CODE.search(r.replace("suite", "Texte"))),
+    ("Texte\n```bloc```", "Texte", "fin", "deleteContentForward", lambda r: "```bloc```" in r),
+    ("```bloc\n```", "bloc", "fin", "insertParagraph", lambda r: "```" in r),
+])
+def test_blocs_clavier_tactile(page, texte, aiguille, ou, saisie, ok):
+    page.evaluate('(t)=>{document.getElementById("e").innerHTML=renderFormatted(t,false,true)}', texte)
+    assert page.evaluate(CURSEUR, [aiguille, ou])
+    annule = page.evaluate('''(t)=>{const ev=new InputEvent("beforeinput",{inputType:t,cancelable:true,bubbles:true});
+      document.getElementById("e").dispatchEvent(ev);return ev.defaultPrevented}''', saisie)
+    r = page.evaluate('richToText(document.getElementById("e"))')
+    assert annule, "beforeinput non pris en charge"
+    assert ok(r), r
