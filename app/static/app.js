@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9288';
+const APP_VERSION = '0.9289';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -14748,6 +14748,12 @@ function rendreGrille() {
 document.getElementById('pw-go').onclick = async () => {
   const pw = document.getElementById('pw-champ').value;
   document.getElementById('pw-erreur').textContent = '';
+  // 0.9289 : sans contexte sécurisé (page ouverte depuis un aperçu de zip, une
+  // adresse http…), crypto.subtle n'existe pas : ce n'était PAS le mot de passe.
+  if (!(window.crypto && crypto.subtle)) {
+    document.getElementById('pw-erreur').textContent = "Ce navigateur bloque le déchiffrement ici : extrayez le zip, puis ouvrez index.html directement (double-clic).";
+    return;
+  }
   try {
     DONNEES = await dechiffrer(pw);
   } catch {
