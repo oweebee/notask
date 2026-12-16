@@ -1,0 +1,23 @@
+# Tests automatiques à chaque envoi sur GitHub (push.bat) : serveur (pytest) et
+# front (éditeur, coloration, vérification de code — Playwright/Chromium).
+# Résultat : onglet « Actions » du dépôt (coche verte / croix rouge sur le commit).
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dépendances
+        run: |
+          pip install -r requirements.txt pytest playwright
+          python -m playwright install --with-deps chromium
+      - name: Tests serveur + front
+        run: python -m pytest -q
