@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9296';
+const APP_VERSION = '0.9298';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -268,7 +268,7 @@ const COLORS = [
   'green', 'emerald', 'teal', 'cyan', 'blue', 'indigo', 'violet',
   'purple', 'magenta', 'pink', 'rose', 'brown', 'slate', 'grey',
   'navy', 'olive', 'white',
-  'fire', 'urgence', // 0.9296 : fonds animés « feu » et gyrophare, en fin de palette (demande utilisateur)
+  'fire', 'urgence', 'licorne', // 0.9296/0.9298 : fonds animés « feu » et gyrophare, en fin de palette (demande utilisateur)
 ];
 
 // Mêmes teintes que les classes .c-* de style.css, dupliquées ici pour
@@ -282,6 +282,7 @@ const LABEL_COLOR_HEX = {
   rose: '#b13857', brown: '#815d45', slate: '#56667a', grey: '#64646e',
   navy: '#3465a5', olive: '#5d6b2f', white: '#ffffff',
   urgence: '#c0161a',
+  licorne: '#b86bd8',
   fire: '#b8401a', // teintes fixes de repli (pastilles de catégorie) ; le fond animé est en CSS
 };
 
@@ -741,6 +742,12 @@ function texteRecur(recur, forme = 'long') {
   if (n === 1) return 'chaque ' + U.un + suffixe;
   return `${U.fem ? 'toutes' : 'tous'} les ${n} ${U.plu}` + suffixe;
 }
+
+/* 0.9298 : couleurs ANIMÉES — fond porté par la classe .c-<couleur> (style.css),
+   jamais par une teinte inline (qui masquerait l'animation). Les pastilles de
+   catégorie gardent leur teinte fixe de LABEL_COLOR_HEX. */
+const COULEURS_ANIMEES = new Set(['fire', 'urgence', 'licorne']);
+const hexNotask = (c) => (COULEURS_ANIMEES.has(c) ? null : LABEL_COLOR_HEX[c] || null);
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -4096,7 +4103,7 @@ function renderTrash() {
 function creerLigneCorbeille(it, rafraichir) {
   const row = document.createElement('div');
   row.className = 'agenda-item c-' + it.color;
-  if (LABEL_COLOR_HEX[it.color]) {
+  if (hexNotask(it.color)) {
     row.style.background = hexToRgba(LABEL_COLOR_HEX[it.color], ATTENUATION_PASTILLE);
   }
   const icon = ICON_CHOICES[it.icon] || ICON_CHOICES.spoonblue;
@@ -6253,9 +6260,10 @@ function appliquerCouleurComposeur() {
 
   for (const bloc of $$('.nc-card, .nc-toolbar-block')) {
     // 0.9296 : « feu » = fond ANIMÉ porté par la classe .c-fire, pas une teinte inline.
-    const anime = eff === 'fire' || eff === 'urgence';
+    const anime = COULEURS_ANIMEES.has(eff);
     bloc.classList.toggle('c-fire', eff === 'fire');
     bloc.classList.toggle('c-urgence', eff === 'urgence');
+    bloc.classList.toggle('c-licorne', eff === 'licorne');
     bloc.style.background = anime ? '' : teinte;
     // Texte noir sur composeur blanc OU sur le jaune cuillère littéral par
     // défaut (composerColor==='default' ET composeur replié : aucun style
@@ -12643,7 +12651,7 @@ function creerLigneAgenda(t, rafraichir, avecActions = false, modeArchive = 'arc
      la couleur sauterait au survol. La couleur "default" n'est pas dans
      LABEL_COLOR_HEX (c'est un gris de surface, pas une teinte) : elle garde
      alors le fond de sa classe .c-default, déjà sobre. */
-  if (LABEL_COLOR_HEX[t.color]) {
+  if (hexNotask(t.color)) {
     btn.style.background = hexToRgba(LABEL_COLOR_HEX[t.color], ATTENUATION_PASTILLE);
   }
   const label = t.text || (t.kind === 'item' ? 'Ligne sans texte' : 'Notask sans titre');
@@ -12880,7 +12888,7 @@ function calEntrees() {
     ajouter({
       src: 't', obj: t, allDay: !!t.all_day, k1, k2, debut, fin,
       titre: t.text || (t.kind === 'item' ? 'Ligne sans texte' : 'Notask sans titre'),
-      hex: LABEL_COLOR_HEX[t.color] || null, classe: 'c-' + t.color,
+      hex: hexNotask(t.color), classe: 'c-' + t.color,
       done: !!t.done, late: t.bucket === 'late', editable: !t.done,
       sous: t.kind === 'item' && t.note_title ? t.note_title : 'notask',
     });
