@@ -50,6 +50,8 @@ COLORS = {
     "green", "emerald", "teal", "cyan", "blue", "indigo", "violet",
     "purple", "magenta", "pink", "rose", "brown", "slate", "grey",
     "navy", "olive", "white",
+    "fire",  # 0.9296 : fond animé « feu » (voir .c-fire dans style.css)
+    "urgence",  # 0.9296 : fond animé gyrophare rouge (voir .c-urgence)
 }
 
 # Jeu fixe d'icônes proposées à gauche du titre, à la création comme à
