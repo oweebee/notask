@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>notask — rapide</title>
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-<link rel="stylesheet" href="/static/style.css?v=2.9298">
+<link rel="stylesheet" href="/static/style.css?v=2.9300">
 
 <!-- PWA : installabilité (manifest) + couleurs de barre système, cohérentes
      avec --md-surface en CSS (#141218). apple-touch-icon pointe vers un
@@ -21,6 +21,15 @@
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 </head>
 <body class="quick-capture">
+<!-- 0.9300 : filtre « verre dépoli » des couleurs animées (style.css, ::before) :
+     micro-relief du verre (bruit) qui DÉVIE la lumière, comme la rugosité d'un
+     matériau verre dans un moteur de rendu 3D ; le flou CSS diffuse ensuite. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="verre-depoli" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="relief"/>
+    <feDisplacementMap in="SourceGraphic" in2="relief" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 
 <!-- ============ Configuration initiale ============ -->
 <section id="screen-setup" class="gate" hidden>
@@ -658,6 +667,6 @@
 </dialog>
 
 <script>window.NOTASK_QUICK_CAPTURE = true;</script>
-<script src="/static/app.js?v=0.9298"></script>
+<script src="/static/app.js?v=0.9300"></script>
 </body>
 </html>
