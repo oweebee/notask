@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9304';
+const APP_VERSION = '0.9306';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -268,7 +268,7 @@ const COLORS = [
   'green', 'emerald', 'teal', 'cyan', 'blue', 'indigo', 'violet',
   'purple', 'magenta', 'pink', 'rose', 'brown', 'slate', 'grey',
   'navy', 'olive', 'white',
-  'fire', 'urgence', 'licorne', // 0.9296/0.9298 : fonds animés « feu » et gyrophare, en fin de palette (demande utilisateur)
+  'fire', 'urgence', 'licorne', 'braise', // 0.9296/0.9298/0.9305 : fonds animés « feu » et gyrophare, en fin de palette (demande utilisateur)
 ];
 
 // Mêmes teintes que les classes .c-* de style.css, dupliquées ici pour
@@ -283,6 +283,7 @@ const LABEL_COLOR_HEX = {
   navy: '#3465a5', olive: '#5d6b2f', white: '#ffffff',
   urgence: '#c0161a',
   licorne: '#b86bd8',
+  braise: '#7a0c12',
   fire: '#b8401a', // teintes fixes de repli (pastilles de catégorie) ; le fond animé est en CSS
 };
 
@@ -746,7 +747,7 @@ function texteRecur(recur, forme = 'long') {
 /* 0.9298 : couleurs ANIMÉES — fond porté par la classe .c-<couleur> (style.css),
    jamais par une teinte inline (qui masquerait l'animation). Les pastilles de
    catégorie gardent leur teinte fixe de LABEL_COLOR_HEX. */
-const COULEURS_ANIMEES = new Set(['fire', 'urgence', 'licorne']);
+const COULEURS_ANIMEES = new Set(['fire', 'urgence', 'licorne', 'braise']);
 const hexNotask = (c) => (COULEURS_ANIMEES.has(c) ? null : LABEL_COLOR_HEX[c] || null);
 
 const $ = (sel) => document.querySelector(sel);
@@ -6268,6 +6269,7 @@ function appliquerCouleurComposeur() {
     bloc.classList.toggle('c-fire', eff === 'fire');
     bloc.classList.toggle('c-urgence', eff === 'urgence');
     bloc.classList.toggle('c-licorne', eff === 'licorne');
+    bloc.classList.toggle('c-braise', eff === 'braise');
     bloc.style.background = anime ? '' : teinte;
     // Texte noir sur composeur blanc OU sur le jaune cuillère littéral par
     // défaut (composerColor==='default' ET composeur replié : aucun style
@@ -12877,6 +12879,37 @@ async function calChargerGoogle(p) {
   renderCalendar();
 }
 
+/* 0.9306 : occurrences d'une série à date de fin, à partir de `iso` (incluse),
+   jusqu'à la fin (incluse, date locale — UTC en journée complète, convention
+   du projet). Même calcul que next_recurrence côté serveur : heure au mur
+   conservée, quantième ramené en fin de mois. `max` borne la liste. */
+function occurrencesSerie(iso, recur, allDay, max = 400) {
+  const a = analyserRecur(recur);
+  if (!a || !a[2]) return [iso];
+  const [n, u, fin] = a;
+  const U = allDay ? 'UTC' : '';
+  const jour = (d) => (allDay ? d.toISOString().slice(0, 10)
+    : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+  const plusMois = (d, m) => {
+    const j = d[`get${U}Date`]();
+    d[`set${U}Date`](1);
+    d[`set${U}Month`](d[`get${U}Month`]() + m);
+    const dernier = new Date(Date.UTC(d[`get${U}FullYear`](), d[`get${U}Month`]() + 1, 0)).getUTCDate();
+    d[`set${U}Date`](Math.min(j, dernier));
+  };
+  const out = [];
+  const d = new Date(iso);
+  while (out.length < max && jour(d) <= fin) {
+    out.push(d.toISOString());
+    if (u === 'h') d.setTime(d.getTime() + (allDay ? Math.max(1, Math.ceil(n / 24)) * 86400000 : n * 3600000));
+    else if (u === 'd') d[`set${U}Date`](d[`get${U}Date`]() + n);
+    else if (u === 'w') d[`set${U}Date`](d[`get${U}Date`]() + 7 * n);
+    else if (u === 'm') plusMois(d, n);
+    else plusMois(d, 12 * n);
+  }
+  return out.length ? out : [iso];
+}
+
 /* Notasks et RDV Google ramenés à une forme commune. */
 function calEntrees() {
   const out = [];
@@ -12884,19 +12917,33 @@ function calEntrees() {
   let uid = 0;
   const ajouter = (e) => { e.uid = String(++uid); cal.parUid.set(e.uid, e); out.push(e); };
   for (const t of cal.taches) {
-    const k1 = calCleIso(t.due_at, t.all_day);
-    if (!k1) continue;
-    let k2 = t.due_end_at ? calCleIso(t.due_end_at, t.all_day) : k1;
-    if (!k2 || k2 < k1) k2 = k1;
-    const debut = new Date(t.due_at);
-    let fin = t.due_end_at ? new Date(t.due_end_at) : new Date(debut.getTime() + 30 * 60000);
-    if (!(fin > debut)) fin = new Date(debut.getTime() + 30 * 60000);
-    ajouter({
-      src: 't', obj: t, allDay: !!t.all_day, k1, k2, debut, fin,
-      titre: t.text || (t.kind === 'item' ? 'Ligne sans texte' : 'Notask sans titre'),
-      hex: hexNotask(t.color), classe: 'c-' + t.color,
-      done: !!t.done, late: t.bucket === 'late', editable: !t.done,
-      sous: t.kind === 'item' && t.note_title ? t.note_title : 'notask',
+    if (!calCleIso(t.due_at, t.all_day)) continue;
+    // 0.9306 : série À DATE DE FIN (recur « …~AAAA-MM-JJ ») — toutes les
+    // occurrences jusqu'à la fin sont affichées, pas seulement celle en cours
+    // (le serveur, lui, n'en garde qu'une : voir avancer_series). Une durée
+    // plus longue que le pas de répétition (période posée en plus) n'a pas de
+    // sens pour une série : chaque occurrence est alors un simple point.
+    const serie = analyserRecur(t.recur);
+    const occurrences = serie && serie[2] && !t.done
+      ? occurrencesSerie(t.due_at, t.recur, !!t.all_day) : [t.due_at];
+    const dureeMs = t.due_end_at ? new Date(t.due_end_at) - new Date(t.due_at) : 0;
+    const pasMs = serie && serie[2] ? new Date(occurrencesSerie(t.due_at, t.recur, !!t.all_day, 2)[1] || t.due_at) - new Date(t.due_at) : Infinity;
+    const garderDuree = dureeMs > 0 && (occurrences.length < 2 || dureeMs < pasMs);
+    occurrences.forEach((iso, rang) => {
+      const debut = new Date(iso);
+      const finIso = garderDuree ? new Date(debut.getTime() + dureeMs).toISOString() : null;
+      const k1 = calCleIso(iso, t.all_day);
+      let k2 = finIso ? calCleIso(finIso, t.all_day) : k1;
+      if (!k2 || k2 < k1) k2 = k1;
+      let fin = finIso ? new Date(finIso) : new Date(debut.getTime() + 30 * 60000);
+      if (!(fin > debut)) fin = new Date(debut.getTime() + 30 * 60000);
+      ajouter({
+        src: 't', obj: t, allDay: !!t.all_day, k1, k2, debut, fin,
+        titre: t.text || (t.kind === 'item' ? 'Ligne sans texte' : 'Notask sans titre'),
+        hex: hexNotask(t.color), classe: 'c-' + t.color,
+        done: !!t.done, late: rang === 0 && t.bucket === 'late', editable: rang === 0 && !t.done,
+        sous: t.kind === 'item' && t.note_title ? t.note_title : 'notask',
+      });
     });
   }
   if (cal.g.enabled) {

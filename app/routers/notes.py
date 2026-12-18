@@ -53,6 +53,7 @@ COLORS = {
     "fire",  # 0.9296 : fond animé « feu » (voir .c-fire dans style.css)
     "urgence",  # 0.9296 : fond animé gyrophare rouge (voir .c-urgence)
     "licorne",  # 0.9298 : fond animé arc-en-ciel (voir .c-licorne)
+    "braise",  # 0.9305 : bulles organiques rouge / rouge très sombre derrière vitre (voir .c-braise)
 }
 
 # Jeu fixe d'icônes proposées à gauche du titre, à la création comme à
