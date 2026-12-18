@@ -5708,3 +5708,7 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
    indicatifs (placeholders) gardent leur aspect d'origine, SANS contour (refusé). */
 #nc-title { color: #fff; text-shadow: var(--contour-titre); }   /* titre SEUL (description et corps : d'origine) */
 #nc-title::placeholder { text-shadow: none; }
+/* 0.9295 : notasks BLANCHES — titre en blanc (demande utilisateur) ; le contour noir
+   commun des titres (--contour-titre) le rend lisible sur le fond blanc. Mode noir
+   et blanc non concerné (titre à la couleur de la catégorie). */
+html:not(.mode-gris) .note.c-white .note-title-row > h3 { color: #fff; }
