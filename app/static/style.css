@@ -5791,13 +5791,15 @@ html .c-fire.c-fire:not(dialog)::after, html dialog.c-fire.c-fire .dns-card::aft
 .swatch:where(.c-fire, .c-urgence, .c-licorne) { --rayon-fond: 50%; }
 dialog:where(.c-fire, .c-urgence, .c-licorne) .dns-card { --rayon-fond: var(--shape-lg, 28px); }
 
-/* ---------- FEU et URGENCE (0.9302) : animations FOURNIES par l'utilisateur,
-   utilisées TELLES QUELLES (static/fonds/*.gif — vitre embuée déjà comprise) :
+/* ---------- FEU, URGENCE, LICORNE (0.9303) : animations en GIF (static/fonds/) —
+   feu et urgence FOURNIES par l'utilisateur, utilisées telles quelles ; licorne
+   générée dans le même style (lumières arc-en-ciel derrière vitre embuée) :
    ni filtre verre dépoli, ni surface ::after par-dessus. Image recadrée pour
    couvrir l'élément, centrée. ---------- */
 .c-fire:not(dialog), dialog.c-fire .dns-card { --note-color: #e0400c; --fond-base: #170302; }
 .c-urgence:not(dialog), dialog.c-urgence .dns-card { --note-color: #d0101a; --fond-base: #120103; }
-html .c-fire.c-fire:not(dialog)::before, html dialog.c-fire.c-fire .dns-card::before, html .c-urgence.c-urgence:not(dialog)::before, html dialog.c-urgence.c-urgence .dns-card::before {
+.c-licorne:not(dialog), dialog.c-licorne .dns-card { --note-color: #b86bd8; --fond-base: #0c0814; }
+html .c-fire.c-fire:not(dialog)::before, html dialog.c-fire.c-fire .dns-card::before, html .c-urgence.c-urgence:not(dialog)::before, html dialog.c-urgence.c-urgence .dns-card::before, html .c-licorne.c-licorne:not(dialog)::before, html dialog.c-licorne.c-licorne .dns-card::before {
   inset: 0;
   filter: none;
   clip-path: inset(0 round var(--rayon-fond, 12px));
@@ -5807,27 +5809,6 @@ html .c-fire.c-fire:not(dialog)::before, html dialog.c-fire.c-fire .dns-card::be
 }
 html .c-fire.c-fire:not(dialog)::before, html dialog.c-fire.c-fire .dns-card::before { background-image: url(/static/fonds/feu.gif); }
 html .c-urgence.c-urgence:not(dialog)::before, html dialog.c-urgence.c-urgence .dns-card::before { background-image: url(/static/fonds/urgence.gif); }
-html .c-fire.c-fire:not(dialog)::after, html dialog.c-fire.c-fire .dns-card::after, html .c-urgence.c-urgence:not(dialog)::after, html dialog.c-urgence.c-urgence .dns-card::after { content: none; }
+html .c-licorne.c-licorne:not(dialog)::before, html dialog.c-licorne.c-licorne .dns-card::before { background-image: url(/static/fonds/licorne.gif); }
+html .c-fire.c-fire:not(dialog)::after, html dialog.c-fire.c-fire .dns-card::after, html .c-urgence.c-urgence:not(dialog)::after, html dialog.c-urgence.c-urgence .dns-card::after, html .c-licorne.c-licorne:not(dialog)::after, html dialog.c-licorne.c-licorne .dns-card::after { content: none; }
 
-/* ------------- LICORNE : bandes arc-en-ciel qui coulent + paillettes ------------- */
-.c-licorne:not(dialog), dialog.c-licorne .dns-card { --note-color: #b86bd8; --fond-base: #8a6bff; color: #fff; }
-html .c-licorne.c-licorne:not(dialog)::before, html dialog.c-licorne.c-licorne .dns-card::before {
-  background:
-    radial-gradient(circle closest-side, #fff 0 22%, rgba(255,255,255,0) 70%),
-    radial-gradient(circle closest-side, #fff 0 22%, rgba(255,255,255,0) 70%),
-    radial-gradient(circle closest-side, #fff 0 22%, rgba(255,255,255,0) 70%),
-    radial-gradient(ellipse 60% 50% at 30% 30%, rgba(255,255,255,.45), rgba(255,255,255,0) 70%),
-    repeating-linear-gradient(115deg, #ff6fae 0, #ffa76b 8%, #ffe06b 16%, #7ee08f 24%, #5fc8ff 32%, #9b7bff 40%, #e46bff 48%, #ff6fae 56%);
-  background-repeat: no-repeat;
-  background-size: 6% 9%, 4% 6%, 5% 7%, 100% 100%, 300% 300%;
-  animation: licorne-coule 5s linear infinite, licorne-paillettes 1.8s ease-in-out infinite;
-}
-@keyframes licorne-coule {
-  from { background-position: 18% 25%, 72% 65%, 45% 80%, 0 0, 0% 0%; }
-  to   { background-position: 18% 25%, 72% 65%, 45% 80%, 0 0, 100% 100%; }
-}
-@keyframes licorne-paillettes {
-  0%, 100% { background-size: 6% 9%, 0% 0%, 3% 4%, 100% 100%, 300% 300%; }
-  33%      { background-size: 0% 0%, 5% 7%, 6% 8%, 100% 100%, 300% 300%; }
-  66%      { background-size: 3% 4%, 3% 4%, 0% 0%, 100% 100%, 300% 300%; }
-}
