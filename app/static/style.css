@@ -5788,6 +5788,7 @@ html .c-fire.c-fire:not(dialog)::after, html dialog.c-fire.c-fire .dns-card::aft
 }
 /* Rayon de découpe du fond, par type d'élément (doit suivre border-radius). */
 .cal-chip:where(.c-fire, .c-urgence, .c-licorne) { --rayon-fond: 6px; }
+.label-chip:where(.c-fire, .c-urgence, .c-licorne), .drawer-item:where(.c-fire, .c-urgence, .c-licorne) { --rayon-fond: var(--shape-xs, 8px); }
 .swatch:where(.c-fire, .c-urgence, .c-licorne) { --rayon-fond: 50%; }
 dialog:where(.c-fire, .c-urgence, .c-licorne) .dns-card { --rayon-fond: var(--shape-lg, 28px); }
 

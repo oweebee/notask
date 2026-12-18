@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9303';
+const APP_VERSION = '0.9304';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -4222,7 +4222,10 @@ function renderLabelsDrawer() {
     // Même teinte que les notasks (LABEL_COLOR_HEX est le miroir en JS des
     // classes .c-*), atténuée — voir ATTENUATION_LIBELLE pour le pourquoi de
     // la valeur.
-    if (l.color && LABEL_COLOR_HEX[l.color]) {
+    if (COULEURS_ANIMEES.has(l.color)) {
+      btn.classList.add('c-' + l.color);  // 0.9304 : fond animé (classe, pas de teinte inline)
+      btn.style.setProperty('--cat-hex', LABEL_COLOR_HEX[l.color]);
+    } else if (l.color && LABEL_COLOR_HEX[l.color]) {
       btn.style.background = hexToRgba(LABEL_COLOR_HEX[l.color], ATTENUATION_PASTILLE);
       btn.style.setProperty('--cat-hex', LABEL_COLOR_HEX[l.color]); // mode gris : couleur du nom
     } else if (l.virtual) {
@@ -5584,7 +5587,8 @@ function renderCardLabels(el, n) {
     chip.className = 'label-chip label-chip-card is-readonly';
     // Même palette et même atténuation que l'entrée correspondante du menu de
     // gauche (voir renderLabelsDrawer et ATTENUATION_LIBELLE).
-    if (l.color && LABEL_COLOR_HEX[l.color]) {
+    if (COULEURS_ANIMEES.has(l.color)) chip.classList.add('c-' + l.color);  // 0.9304 : fond animé
+    else if (l.color && LABEL_COLOR_HEX[l.color]) {
       chip.style.background = hexToRgba(LABEL_COLOR_HEX[l.color], ATTENUATION_LIBELLE);
     }
     chip.textContent = l.name;
@@ -7350,7 +7354,8 @@ function renderLabelChipsInto(boxSelector, pickerSelector, getIds, setIds, reren
     const chip = document.createElement('span');
     chip.className = 'label-chip label-chip-card';
     // Cf. renderLabelsDrawer : même palette, même atténuation partout.
-    if (l.color && LABEL_COLOR_HEX[l.color]) {
+    if (COULEURS_ANIMEES.has(l.color)) chip.classList.add('c-' + l.color);  // 0.9304 : fond animé
+    else if (l.color && LABEL_COLOR_HEX[l.color]) {
       chip.style.background = hexToRgba(LABEL_COLOR_HEX[l.color], ATTENUATION_LIBELLE);
     }
     const name = document.createElement('span');
@@ -7393,7 +7398,8 @@ function renderLabelChipsInto(boxSelector, pickerSelector, getIds, setIds, reren
           opt.type = 'button';
           opt.className = 'label-chip';
           // Cf. renderLabelsDrawer : même palette, même atténuation partout.
-          if (l.color && LABEL_COLOR_HEX[l.color]) {
+          if (COULEURS_ANIMEES.has(l.color)) opt.classList.add('c-' + l.color);  // 0.9304 : fond animé
+          else if (l.color && LABEL_COLOR_HEX[l.color]) {
             opt.style.background = hexToRgba(LABEL_COLOR_HEX[l.color], ATTENUATION_LIBELLE);
           }
           opt.textContent = l.name;
