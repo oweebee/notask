@@ -28,7 +28,7 @@ from app.models import (
     NoteOut,
     NoteUpdate,
     User,
-    next_recurrence,
+    occurrence_suivante,
     utcnow,
 )
 from app.routers.attachments import ATTACH_DIR
@@ -295,6 +295,50 @@ def _purge_note(note: Note, session: Session) -> None:
     session.delete(note)
 
 
+def avancer_series(user_id: int, session: Session) -> None:
+    """0.9294 — séries À DATE DE FIN (recur « …~AAAA-MM-JJ », voir recur_fin) :
+    une échéance normale à la fois, qui passe d'elle-même à l'occurrence
+    suivante dès que celle-ci est atteinte, même sans avoir été cochée (c'est
+    un rappel quotidien, pas une tâche à rattraper). Appelée en tête des
+    lectures (GET /api/notes, GET /api/tasks) : le web et l'APK (synchro toutes
+    les 15 min, alarme posée sur le nouveau due_at) voient donc toujours
+    l'occurrence en cours. Cocher reste géré ailleurs (occurrence_suivante)."""
+    from app.models import _due_at_utc
+    now = utcnow()
+    fuseau: List[Optional[str]] = []
+
+    def avance(obj, all_day: bool) -> bool:
+        bouge = False
+        for _ in range(10000):  # garde-fou (« toutes les heures » sur des mois)
+            if not fuseau:
+                fuseau.append(fuseau_utilisateur(user_id, session))
+            suivante = occurrence_suivante(obj.due_at, obj.due_end_at, obj.recur, fuseau[0], all_day)
+            if suivante is None or _due_at_utc(suivante[0]) > now:
+                break
+            obj.due_at, obj.due_end_at = suivante
+            bouge = True
+        return bouge
+
+    notes = session.exec(select(Note).where(
+        Note.user_id == user_id, Note.recur.contains("~"), Note.due_at.is_not(None),
+        Note.trashed_at.is_(None), Note.done.is_not(True))).all()
+    for note in notes:
+        if avance(note, bool(note.all_day)):
+            session.add(note)
+            session.commit()
+            session.refresh(note)
+            gcal.sync_note(note, session)
+    lignes = session.exec(select(NoteItem, Note).join(Note, NoteItem.note_id == Note.id).where(
+        Note.user_id == user_id, NoteItem.recur.contains("~"), NoteItem.due_at.is_not(None),
+        NoteItem.checked.is_not(True), Note.trashed_at.is_(None))).all()
+    for item, note in lignes:
+        if avance(item, bool(item.all_day)):
+            session.add(item)
+            session.commit()
+            session.refresh(item)
+            gcal.sync_item(item, note, session)
+
+
 def archiver_si_tout_coche(note: Note, session: Session) -> bool:
     """Archive une notask TERMINÉE, et la désarchive dès qu'elle ne l'est plus.
 
@@ -426,6 +470,7 @@ def list_notes(
     session: Session = Depends(get_session),
 ):
     _purge_expired_trash(user, session)
+    avancer_series(user.id, session)
     # Adresse publique de l'installation, relevée ici parce que la synchro
     # Google tourne sans contexte de requête et ne peut pas la deviner (elle
     # sert au lien « Ouvrir dans notask » ajouté aux événements). N'écrit que
@@ -778,9 +823,9 @@ def update_note(
             _fuseau.append(fuseau_utilisateur(note.user_id, session))
         return _fuseau[0]
 
-    if note.done and not etait_done and note.recur and note.due_at is not None:
-        nouveau_due, nouveau_fin = next_recurrence(
-            note.due_at, note.due_end_at, note.recur, fuseau(), note.all_day)
+    if note.done and not etait_done and note.recur and note.due_at is not None and (suivante := occurrence_suivante(
+             note.due_at, note.due_end_at, note.recur, fuseau(), note.all_day)) is not None:
+        nouveau_due, nouveau_fin = suivante
         note.done = False
         note.done_at = None
         note.due_at = nouveau_due
@@ -807,9 +852,9 @@ def update_note(
             # maintenant. Une ligne simplement réenregistrée en l'état, ou
             # créée déjà cochée, n'est donc pas reprogrammée.
             vient_detre_cochee = item.id in coches_avant and not coches_avant[item.id]
-            if item.checked and vient_detre_cochee and item.recur and item.due_at is not None:
-                nouveau_due, nouveau_fin = next_recurrence(
-                    item.due_at, item.due_end_at, item.recur, fuseau(), item.all_day)
+            if item.checked and vient_detre_cochee and item.recur and item.due_at is not None and (suivante := occurrence_suivante(
+                     item.due_at, item.due_end_at, item.recur, fuseau(), item.all_day)) is not None:
+                nouveau_due, nouveau_fin = suivante
                 item.checked = False
                 item.due_at = nouveau_due
                 item.due_end_at = nouveau_fin
@@ -950,10 +995,9 @@ def update_item(
     # event devient False tant que la ligne est cochée) ; on la décoche, on
     # avance sa date, et un second sync en crée un nouveau à la date suivante
     # plutôt que de faire glisser le même événement.
-    if item.checked and not etait_coche and item.recur and item.due_at is not None:
-        nouveau_due, nouveau_fin = next_recurrence(
-            item.due_at, item.due_end_at, item.recur,
-            fuseau_utilisateur(note.user_id, session), item.all_day)
+    if item.checked and not etait_coche and item.recur and item.due_at is not None and (suivante := occurrence_suivante(
+             item.due_at, item.due_end_at, item.recur, fuseau_utilisateur(note.user_id, session), item.all_day)) is not None:
+        nouveau_due, nouveau_fin = suivante
         item.checked = False
         item.due_at = nouveau_due
         item.due_end_at = nouveau_fin

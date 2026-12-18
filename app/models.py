@@ -1,6 +1,6 @@
 import time
 from calendar import monthrange
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo
 
@@ -17,22 +17,56 @@ def utcnow() -> datetime:
 # 0.9291 : format « <n><unité> », n de 1 à 30, unité h(eure) d(jour) w(semaine)
 # m(ois) y(année) — ex. "3d" = tous les 3 jours. Anciennes valeurs toujours
 # acceptées (pas de migration) : daily=1d, weekly=1w, monthly=1m, yearly=1y.
+# Fin de série optionnelle « ~AAAA-MM-JJ » (voir recur_fin).
 # Synchronisé avec analyserRecur() côté client (app.js).
 RECUR_UNITES = ("h", "d", "w", "m", "y")
 RECUR_MAX = 30
 RECUR_ANCIENNES = {"daily": (1, "d"), "weekly": (1, "w"), "monthly": (1, "m"), "yearly": (1, "y")}
 
 
+_RE_RECUR = __import__("re").compile(r"^([1-9]\d?)([hdwmy])(?:~(\d{4}-\d{2}-\d{2}))?$")
+
+
 def analyser_recur(recur: Optional[str]) -> Optional[Tuple[int, str]]:
-    """(n, unité) ou None si la valeur n'est pas une récurrence valide."""
+    """(n, unité) ou None si la valeur n'est pas une récurrence valide.
+    0.9294 : suffixe optionnel « ~AAAA-MM-JJ » = fin de la série (incluse, date
+    locale de l'utilisateur), ex. "1d~2027-01-07". Voir recur_fin()."""
     if not recur:
         return None
     if recur in RECUR_ANCIENNES:
         return RECUR_ANCIENNES[recur]
-    n, unite = recur[:-1], recur[-1:]
-    if unite in RECUR_UNITES and n.isdigit() and 1 <= int(n) <= RECUR_MAX and n == str(int(n)):
-        return int(n), unite
-    return None
+    m = _RE_RECUR.match(recur)
+    if not m or int(m.group(1)) > RECUR_MAX:
+        return None
+    if m.group(3):
+        try:
+            date.fromisoformat(m.group(3))
+        except ValueError:
+            return None
+    return int(m.group(1)), m.group(2)
+
+
+def recur_fin(recur: Optional[str]) -> Optional[date]:
+    """Date de fin de série (incluse), ou None = sans fin."""
+    if analyser_recur(recur) is None or "~" not in recur:
+        return None
+    return date.fromisoformat(recur.split("~", 1)[1])
+
+
+def occurrence_suivante(due_at: datetime, due_end_at: Optional[datetime], recur: str,
+                        tz_name: Optional[str] = None, all_day: bool = False
+                        ) -> Optional[Tuple[datetime, Optional[datetime]]]:
+    """next_recurrence(), ou None si la série est terminée (occurrence suivante
+    après la date de fin). C'est CETTE fonction que doivent appeler les chemins
+    de cochage : None => la case reste cochée, comme une échéance normale."""
+    nouveau = next_recurrence(due_at, due_end_at, recur, tz_name, all_day)
+    fin = recur_fin(recur)
+    if fin is not None:
+        zone = None if all_day else _zone(tz_name)
+        jour = nouveau[0].astimezone(zone).date() if zone else nouveau[0].date()
+        if jour > fin:
+            return None
+    return nouveau
 
 
 def _zone(tz_name: Optional[str]):
@@ -549,7 +583,7 @@ class NoteBase(SQLModel):
     # None sinon. Sans effet tant que la notask n'est pas cochée terminée —
     # voir next_recurrence() : la reprogrammation n'a lieu qu'à ce moment-là,
     # jamais avant (update_note dans routers/notes.py).
-    recur: Optional[str] = Field(default=None, max_length=10)
+    recur: Optional[str] = Field(default=None, max_length=20)  # 0.9294 : fin de série
     # Icône facultative affichée à gauche de la note (clé parmi un jeu fixe,
     # voir ICON_KEYS dans app/routers/notes.py).
     icon: Optional[str] = Field(default=None, max_length=40)
@@ -667,7 +701,7 @@ class NoteItem(SQLModel, table=True):
     # Cf. NoteBase.all_day — même principe, à l'échelle de la ligne.
     all_day: bool = False
     # Cf. NoteBase.recur — même principe, à l'échelle de la ligne.
-    recur: Optional[str] = Field(default=None, max_length=10)
+    recur: Optional[str] = Field(default=None, max_length=20)  # 0.9294 : fin de série
     # Cf. Note.calendar_title/google_event_id — même principe, à l'échelle
     # de la ligne : une ligne à cocher datée devient elle-même un événement
     # Google Calendar séparé, indépendant de celui de la notask parente.

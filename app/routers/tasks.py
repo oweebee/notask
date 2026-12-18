@@ -14,8 +14,8 @@ from sqlmodel import Session, select
 from app import google_calendar as gcal
 from app.db import get_session
 from app.deps import get_current_user
-from app.models import Note, NoteItem, TaskDone, TaskOut, User, next_recurrence, utcnow
-from app.routers.notes import archiver_si_tout_coche
+from app.models import Note, NoteItem, TaskDone, TaskOut, User, occurrence_suivante, utcnow
+from app.routers.notes import archiver_si_tout_coche, avancer_series
 from app.routers.settings import fuseau_utilisateur
 
 router = APIRouter(prefix="/api/tasks", tags=["tasks"])
@@ -88,6 +88,7 @@ def list_tasks(
     if bucket is not None and bucket not in BUCKETS:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Regroupement inconnu : {bucket}")
 
+    avancer_series(user.id, session)  # 0.9294, voir routers/notes.py
     now = utcnow()
     tasks: List[TaskOut] = []
 
@@ -220,10 +221,9 @@ def set_done(
         # retiré l'ancien événement Google (should_have_event est devenu
         # False le temps que note.done valait True) ; celui-ci en crée donc
         # un NOUVEAU à la date suivante plutôt que de faire glisser le même.
-        if note.done and not etait_done and note.recur and note.due_at is not None:
-            nouveau_due, nouveau_fin = next_recurrence(
-                note.due_at, note.due_end_at, note.recur,
-                fuseau_utilisateur(user.id, session), note.all_day)
+        if note.done and not etait_done and note.recur and note.due_at is not None and (suivante := occurrence_suivante(
+                 note.due_at, note.due_end_at, note.recur, fuseau_utilisateur(user.id, session), note.all_day)) is not None:
+            nouveau_due, nouveau_fin = suivante
             note.done = False
             note.done_at = None
             note.due_at = nouveau_due
@@ -285,10 +285,9 @@ def set_done(
         # archives si archiver_si_tout_coche() venait juste de l'y ranger :
         # cette ligne-ci n'est plus cochée, la liste n'est donc plus "toute
         # cochée" — voir archiver_si_tout_coche pour la réversibilité voulue.
-        if item.checked and not etait_coche and item.recur and item.due_at is not None:
-            nouveau_due, nouveau_fin = next_recurrence(
-                item.due_at, item.due_end_at, item.recur,
-                fuseau_utilisateur(user.id, session), item.all_day)
+        if item.checked and not etait_coche and item.recur and item.due_at is not None and (suivante := occurrence_suivante(
+                 item.due_at, item.due_end_at, item.recur, fuseau_utilisateur(user.id, session), item.all_day)) is not None:
+            nouveau_due, nouveau_fin = suivante
             item.checked = False
             item.due_at = nouveau_due
             item.due_end_at = nouveau_fin

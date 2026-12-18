@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9292';
+const APP_VERSION = '0.9294';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -716,8 +716,13 @@ const RECUR_UNITES = {
 function analyserRecur(recur) {
   if (!recur) return null;
   if (RECUR_ANCIENNES[recur]) return RECUR_ANCIENNES[recur];
-  const m = /^([1-9]\d?)([hdwmy])$/.exec(recur);
-  return m && Number(m[1]) <= RECUR_MAX ? [Number(m[1]), m[2]] : null;
+  // 0.9294 : « ~AAAA-MM-JJ » optionnel = fin de série (incluse), 3e élément.
+  const m = /^([1-9]\d?)([hdwmy])(?:~(\d{4}-\d{2}-\d{2}))?$/.exec(recur);
+  return m && Number(m[1]) <= RECUR_MAX ? [Number(m[1]), m[2], m[3] || null] : null;
+}
+function texteFinSerie(fin) {
+  const [a, mo, j] = fin.split('-').map(Number);
+  return new Date(a, mo - 1, j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 }
 /* forme : 'long' (« chaque semaine », « tous les 3 jours »), 'icone'
    (« ↻ semaine », « ↻ 3 jours »), 'court' (« sem. », « 3 j » — colonne
@@ -725,12 +730,13 @@ function analyserRecur(recur) {
 function texteRecur(recur, forme = 'long') {
   const a = analyserRecur(recur);
   if (!a) return recur || '';
-  const [n, u] = a;
+  const [n, u, fin] = a;
   const U = RECUR_UNITES[u];
+  const suffixe = fin ? (forme === 'long' ? ` jusqu'au ${texteFinSerie(fin)}` : ` → ${texteFinSerie(fin)}`) : '';
   if (forme === 'court') return n === 1 ? ({ h: 'heure', d: 'jour' }[u] || U.court) : `${n} ${U.court}${u === 'y' ? 's' : ''}`;
-  if (forme === 'icone') return '↻ ' + (n === 1 ? U.un : `${n} ${U.plu}`);
-  if (n === 1) return 'chaque ' + U.un;
-  return `${U.fem ? 'toutes' : 'tous'} les ${n} ${U.plu}`;
+  if (forme === 'icone') return '↻ ' + (n === 1 ? U.un : `${n} ${U.plu}`) + suffixe;
+  if (n === 1) return 'chaque ' + U.un + suffixe;
+  return `${U.fem ? 'toutes' : 'tous'} les ${n} ${U.plu}` + suffixe;
 }
 
 const $ = (sel) => document.querySelector(sel);
@@ -1667,6 +1673,13 @@ function openCalPopup(anchor, currentIso, onChange, currentEndIso = null, curren
         </select>
       </span>
     </label>
+    <div class="cal-popup-recur-fin" hidden>
+      <label class="cal-popup-periode">
+        <input type="checkbox" class="cal-popup-recur-fin-toggle">
+        <span>Jusqu'au</span>
+      </label>
+      <input type="date" class="cal-popup-recur-fin-date">
+    </div>
     <div class="cal-popup-actions">
       <button type="button" class="btn ghost sm" data-act="clear">Effacer</button>
       <button type="button" class="btn sm" data-act="ok">Valider</button>
@@ -1701,17 +1714,32 @@ function openCalPopup(anchor, currentIso, onChange, currentEndIso = null, curren
   const recurInitial = analyserRecur(currentRecur);
   recurUnite.value = recurInitial ? recurInitial[1] : '';
   recurNombre.value = String(recurInitial ? recurInitial[0] : 1);
+  // 0.9294 : fin de série — par défaut la date de fin de la période si elle
+  // est cochée, sinon une semaine après le début.
+  const recurFin = pop.querySelector('.cal-popup-recur-fin');
+  const recurFinToggle = pop.querySelector('.cal-popup-recur-fin-toggle');
+  const recurFinDate = pop.querySelector('.cal-popup-recur-fin-date');
+  recurFinToggle.checked = !!(recurInitial && recurInitial[2]);
+  recurFinDate.value = (recurInitial && recurInitial[2])
+    || (currentEndIso ? endDateStr : (() => { const d = new Date(startDateStr + 'T12:00:00'); d.setDate(d.getDate() + 7); return d.toISOString().slice(0, 10); })());
   const majRecurNombre = () => {
     recurNombre.disabled = !recurUnite.value;
+    recurFin.hidden = !recurUnite.value;
+    recurFinDate.disabled = !recurFinToggle.checked;
     // Accord : « 1 année », « 3 ans ».
     const un = recurNombre.value === '1';
     recurUnite.querySelectorAll('option[value]:not([value=""])').forEach((o) => { o.textContent = RECUR_UNITES[o.value][un ? 'un' : 'plu']; });
   };
   recurUnite.addEventListener('change', majRecurNombre);
   recurNombre.addEventListener('change', majRecurNombre);
+  recurFinToggle.addEventListener('change', majRecurNombre);
   majRecurNombre();
-  // Même interface qu'avant pour le reste de la fonction : .value = "3d" ou "".
-  const recurSelect = { get value() { return recurUnite.value ? recurNombre.value + recurUnite.value : ''; } };
+  // Même interface qu'avant pour le reste de la fonction : .value = "3d", "1d~2027-01-07" ou "".
+  const recurSelect = { get value() {
+    if (!recurUnite.value) return '';
+    const fin = recurFinToggle.checked && recurFinDate.value ? '~' + recurFinDate.value : '';
+    return recurNombre.value + recurUnite.value + fin;
+  } };
   dateEnd.value = endDateStr;
   hourEnd.value = endParts.hour;
   minEnd.value = endParts.minute;
