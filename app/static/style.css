@@ -2680,7 +2680,9 @@ dialog.c-white .cal-popup {
   font-size: .75rem;
   color: var(--md-on-surface-variant);
 }
-.cal-popup-recur {
+.cal-popup-recur-champs { display: inline-flex; gap: .375rem; }
+.cal-popup-recur-n:disabled { opacity: .4; cursor: default; }
+.cal-popup-recur, .cal-popup-recur-n {
   padding: .4rem .5rem;
   background: var(--md-surface-2);
   border: none;
@@ -5694,3 +5696,11 @@ pre.note-code-block[data-erreur]::after, code.note-code-inline[data-erreur]::aft
 }
 #view-calendar, #view-calendar .cal-card, #view-calendar .cal-body { min-width: 0; max-width: 100%; }
 #view-calendar .cal-body.kanban { overflow-x: auto; }
+/* 0.9290 : billes Auj/Dem/+7j — dans le composeur jaune, --md-on-surface est redéfini
+   en #16151a : texte noir sur fond sombre. Couleurs fixées, indépendantes du conteneur. */
+.due-quick-wrap .due-quick button { background: #2e2c33; color: #fff; box-shadow: var(--elev-2), var(--contour-blanc); }
+.due-quick-wrap .due-quick button:hover { background: #3d3b44; }
+/* 0.9292 : saisie du composeur en blanc (demande utilisateur), avec le contour des titres
+   des cartes pour rester lisible sur le jaune. Blocs de code : leurs propres couleurs. */
+#nc-title, #nc-description, #nc-content { color: #fff; text-shadow: var(--contour-titre); }
+#nc-content pre, #nc-content code { text-shadow: none; }

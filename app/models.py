@@ -13,9 +13,26 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
-# Valeurs acceptées pour `recur` (Note.recur / NoteItem.recur) : None = pas de
-# récurrence. Synchronisé avec RECUR_LABELS côté client (app.js).
-RECUR_VALUES = {"weekly", "monthly", "yearly"}
+# `recur` (Note.recur / NoteItem.recur) : None = pas de récurrence.
+# 0.9291 : format « <n><unité> », n de 1 à 30, unité h(eure) d(jour) w(semaine)
+# m(ois) y(année) — ex. "3d" = tous les 3 jours. Anciennes valeurs toujours
+# acceptées (pas de migration) : daily=1d, weekly=1w, monthly=1m, yearly=1y.
+# Synchronisé avec analyserRecur() côté client (app.js).
+RECUR_UNITES = ("h", "d", "w", "m", "y")
+RECUR_MAX = 30
+RECUR_ANCIENNES = {"daily": (1, "d"), "weekly": (1, "w"), "monthly": (1, "m"), "yearly": (1, "y")}
+
+
+def analyser_recur(recur: Optional[str]) -> Optional[Tuple[int, str]]:
+    """(n, unité) ou None si la valeur n'est pas une récurrence valide."""
+    if not recur:
+        return None
+    if recur in RECUR_ANCIENNES:
+        return RECUR_ANCIENNES[recur]
+    n, unite = recur[:-1], recur[-1:]
+    if unite in RECUR_UNITES and n.isdigit() and 1 <= int(n) <= RECUR_MAX and n == str(int(n)):
+        return int(n), unite
+    return None
 
 
 def _zone(tz_name: Optional[str]):
@@ -64,29 +81,32 @@ def next_recurrence(
         que tout le reste du code tient pour acquise.
     """
 
-    def _decale(dt: datetime) -> datetime:
-        if recur == "weekly":
-            return dt + timedelta(weeks=1)
-        if recur == "monthly":
-            # Même quantième le mois suivant. Les mois n'ayant pas tous le
-            # même nombre de jours, un 31 est ramené au dernier jour du mois
-            # visé (31 janvier -> 28 ou 29 février). Conséquence assumée,
-            # identique à celle du 29 février en annuel ci-dessous : une fois
-            # ramenée, l'échéance reste sur ce quantième-là les fois
-            # suivantes — on ne mémorise pas de quantième "d'origine" à
-            # retrouver, il faudrait une colonne de plus pour un cas rare.
-            mois = dt.month % 12 + 1
-            annee = dt.year + (1 if dt.month == 12 else 0)
-            return dt.replace(year=annee, month=mois,
-                              day=min(dt.day, monthrange(annee, mois)[1]))
-        if recur == "yearly":
-            try:
-                return dt.replace(year=dt.year + 1)
-            except ValueError:
-                # 29 février : l'année suivante n'en a pas toujours un, on
-                # ramène au 28 plutôt que de planter.
-                return dt.replace(month=2, day=28, year=dt.year + 1)
+    analyse = analyser_recur(recur)
+    if analyse is None:
         raise ValueError(f"Récurrence inconnue : {recur}")
+    nb, unite = analyse
+
+    def _plus_mois(dt: datetime, mois: int) -> datetime:
+        # Même quantième N mois plus tard ; un 31 est ramené au dernier jour du
+        # mois visé (31 janvier -> 28/29 février), et y reste ensuite (assumé).
+        # Les années utilisent le même calcul (12 mois) : un 29 février tombe
+        # ainsi au 28 les années non bissextiles.
+        total = dt.month - 1 + mois
+        annee, m = dt.year + total // 12, total % 12 + 1
+        return dt.replace(year=annee, month=m, day=min(dt.day, monthrange(annee, m)[1]))
+
+    def _decale(dt: datetime) -> datetime:
+        if unite == "h":
+            # Journée complète (minuit UTC par convention) : on avance en jours
+            # entiers pour ne pas casser la convention — 24 h = 1 jour.
+            return dt + (timedelta(days=max(1, -(-nb // 24))) if all_day else timedelta(hours=nb))
+        if unite == "d":
+            return dt + timedelta(days=nb)
+        if unite == "w":
+            return dt + timedelta(weeks=nb)
+        if unite == "m":
+            return _plus_mois(dt, nb)
+        return _plus_mois(dt, 12 * nb)
 
     zone = None if all_day else _zone(tz_name)
 

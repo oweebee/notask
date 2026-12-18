@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9289';
+const APP_VERSION = '0.9292';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -700,33 +700,38 @@ const BUCKET_LABELS = {
   done: 'notasks terminées',
 };
 
-// Cf. RECUR_VALUES côté serveur (app/models.py) — doit rester synchronisé.
-const RECUR_LABELS = {
-  weekly: 'chaque semaine',
-  monthly: 'chaque mois',
-  yearly: 'chaque année',
+/* 0.9291 : récurrence « <n><unité> » (n 1–30 ; h, d, w, m, y), ex. "3d" = tous les
+   3 jours. Anciennes valeurs relues telles quelles (daily=1d, weekly=1w,
+   monthly=1m, yearly=1y). Cf. analyser_recur() côté serveur (app/models.py). */
+const RECUR_MAX = 30;
+const RECUR_ANCIENNES = { daily: [1, 'd'], weekly: [1, 'w'], monthly: [1, 'm'], yearly: [1, 'y'] };
+const RECUR_UNITES = {
+  //      singulier,  pluriel,     « chaque »/« tous les », forme courte (colonne d'échéances)
+  h: { un: 'heure',   plu: 'heures',   fem: true,  court: 'h' },
+  d: { un: 'jour',    plu: 'jours',    fem: false, court: 'j' },
+  w: { un: 'semaine', plu: 'semaines', fem: true,  court: 'sem.' },
+  m: { un: 'mois',    plu: 'mois',     fem: false, court: 'mois' },
+  y: { un: 'année',   plu: 'ans',      fem: false, court: 'an' },
 };
-const RECUR_ICONES = {
-  weekly: '↻ semaine',
-  monthly: '↻ mois',
-  yearly: '↻ année',
-};
-
-/* Forme courte, réservée à la COLONNE D'ÉCHÉANCES (voir creerLigneAgenda).
-   Ailleurs — bouton d'échéance d'une notask, étiquette d'une ligne à cocher —
-   c'est RECUR_LABELS en toutes lettres qui s'affiche : la place ne manque
-   pas et l'abrégé n'y apporterait rien.
-
-   Mesuré plutôt que supposé : la ligne de date de cette colonne dispose de
-   ~168px utiles (280px de colonne, moins sa barre de défilement, les
-   marges, la case à cocher et le rond d'icône). « 12 déc. 19:00 · ↻ chaque
-   année » en réclame 235, et « chaque semaine » 251 — d'où le retour à la
-   ligne. Garder le texte entier aurait demandé une colonne de ~400px. */
-const RECUR_COURTS = {
-  weekly: 'sem.',
-  monthly: 'mois',
-  yearly: 'an',
-};
+function analyserRecur(recur) {
+  if (!recur) return null;
+  if (RECUR_ANCIENNES[recur]) return RECUR_ANCIENNES[recur];
+  const m = /^([1-9]\d?)([hdwmy])$/.exec(recur);
+  return m && Number(m[1]) <= RECUR_MAX ? [Number(m[1]), m[2]] : null;
+}
+/* forme : 'long' (« chaque semaine », « tous les 3 jours »), 'icone'
+   (« ↻ semaine », « ↻ 3 jours »), 'court' (« sem. », « 3 j » — colonne
+   d'échéances, ~168px utiles mesurés : le texte entier y passait à la ligne). */
+function texteRecur(recur, forme = 'long') {
+  const a = analyserRecur(recur);
+  if (!a) return recur || '';
+  const [n, u] = a;
+  const U = RECUR_UNITES[u];
+  if (forme === 'court') return n === 1 ? ({ h: 'heure', d: 'jour' }[u] || U.court) : `${n} ${U.court}${u === 'y' ? 's' : ''}`;
+  if (forme === 'icone') return '↻ ' + (n === 1 ? U.un : `${n} ${U.plu}`);
+  if (n === 1) return 'chaque ' + U.un;
+  return `${U.fem ? 'toutes' : 'tous'} les ${n} ${U.plu}`;
+}
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -1593,8 +1598,8 @@ function ordonneePopup(anchorRect, hauteur, marge = 8) {
 }
 
 /* `onChange` reçoit (isoDebut, isoFin, journeeComplete, recur) — isoFin vaut
-   null tant que la case « période » n'est pas cochée, `recur` vaut null,
-   "weekly" ou "yearly" (voir RECUR_LABELS/RECUR_VALUES côté serveur).
+   null tant que la case « période » n'est pas cochée, `recur` vaut "" ou
+   « <n><unité> » (voir analyserRecur / analyser_recur côté serveur).
    `currentEndIso` permet de rouvrir le popup sur une plage déjà enregistrée,
    `currentAllDay` sur une échéance en mode journée complète (voir
    NoteBase.all_day), `currentRecur` sur une récurrence déjà réglée. Une
@@ -1654,12 +1659,13 @@ function openCalPopup(anchor, currentIso, onChange, currentEndIso = null, curren
     <p class="cal-popup-erreur" hidden>La fin doit être après le début.</p>
     <label class="cal-popup-recur-label">
       <span>Répéter</span>
-      <select class="cal-popup-recur">
-        <option value="">Jamais</option>
-        <option value="weekly">Chaque semaine</option>
-        <option value="monthly">Chaque mois</option>
-        <option value="yearly">Chaque année</option>
-      </select>
+      <span class="cal-popup-recur-champs">
+        <select class="cal-popup-recur-n" aria-label="Nombre">${Array.from({ length: RECUR_MAX }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}</select>
+        <select class="cal-popup-recur" aria-label="Unité">
+          <option value="">Jamais</option>
+          ${Object.entries(RECUR_UNITES).map(([u, U]) => `<option value="${u}">${U.plu}</option>`).join('')}
+        </select>
+      </span>
     </label>
     <div class="cal-popup-actions">
       <button type="button" class="btn ghost sm" data-act="clear">Effacer</button>
@@ -1690,8 +1696,22 @@ function openCalPopup(anchor, currentIso, onChange, currentEndIso = null, curren
   const erreur = pop.querySelector('.cal-popup-erreur');
   const allDayToggle = pop.querySelector('.cal-popup-allday-toggle');
   const heureEls = pop.querySelectorAll('.cal-popup-heure');
-  const recurSelect = pop.querySelector('.cal-popup-recur');
-  recurSelect.value = currentRecur || '';
+  const recurUnite = pop.querySelector('.cal-popup-recur');
+  const recurNombre = pop.querySelector('.cal-popup-recur-n');
+  const recurInitial = analyserRecur(currentRecur);
+  recurUnite.value = recurInitial ? recurInitial[1] : '';
+  recurNombre.value = String(recurInitial ? recurInitial[0] : 1);
+  const majRecurNombre = () => {
+    recurNombre.disabled = !recurUnite.value;
+    // Accord : « 1 année », « 3 ans ».
+    const un = recurNombre.value === '1';
+    recurUnite.querySelectorAll('option[value]:not([value=""])').forEach((o) => { o.textContent = RECUR_UNITES[o.value][un ? 'un' : 'plu']; });
+  };
+  recurUnite.addEventListener('change', majRecurNombre);
+  recurNombre.addEventListener('change', majRecurNombre);
+  majRecurNombre();
+  // Même interface qu'avant pour le reste de la fonction : .value = "3d" ou "".
+  const recurSelect = { get value() { return recurUnite.value ? recurNombre.value + recurUnite.value : ''; } };
   dateEnd.value = endDateStr;
   hourEnd.value = endParts.hour;
   minEnd.value = endParts.minute;
@@ -7187,7 +7207,7 @@ function renderDueBtn(btnSel, labelSel, iso, isoEnd = null, allDay = false, recu
   if (!btn.innerHTML) btn.innerHTML = ICONS.calendar;
   btn.classList.toggle('has-due', !!iso);
   const base = iso ? formatDueRange(iso, isoEnd, allDay) : 'Aucune échéance';
-  $(labelSel).textContent = base + (iso && recur ? ` · ${RECUR_ICONES[recur] || recur}` : '');
+  $(labelSel).textContent = base + (iso && recur ? ` · ${texteRecur(recur, 'icone')}` : '');
 }
 
 function renderNoteDueBtnSimple() {
@@ -10005,7 +10025,7 @@ function majEcheanceLigne(bloc, iso, finIso, allDay = false, recur = null) {
   const tag = bloc.querySelector('.note-ligne-due');
   if (tag) {
     tag.hidden = !iso;
-    tag.textContent = (iso ? formatDueRange(iso, finIso, allDay) : '') + (iso && recur ? ` · ${RECUR_ICONES[recur] || recur}` : '');
+    tag.textContent = (iso ? formatDueRange(iso, finIso, allDay) : '') + (iso && recur ? ` · ${texteRecur(recur, 'icone')}` : '');
   }
   const cal = bloc.querySelector('.note-ligne-cal');
   if (cal) {
@@ -12597,14 +12617,14 @@ function creerLigneAgenda(t, rafraichir, avecActions = false, modeArchive = 'arc
   // texte est ainsi toujours décalé de la même largeur.
   const icon = ICON_CHOICES[t.icon] || ICON_CHOICES.spoonblue;
   /* Deux formes de la même ligne de date : celle qu'on AFFICHE, abrégée pour
-     tenir sur une seule ligne dans cette colonne étroite (voir RECUR_COURTS
+     tenir sur une seule ligne dans cette colonne étroite (voir texteRecur 'court'
      et .agenda-item-due dans style.css, qui coupe aux points de suspension
      plutôt que de passer à la ligne) ; et celle du SURVOL, complète, avec la
      récurrence en toutes lettres et la date entière même si elle a été
      coupée à l'écran. */
   const dateTexte = formatDueRange(t.due_at, t.due_end_at, t.all_day, true);
-  const dueAffiche = dateTexte + (t.recur ? ` · ↻ ${RECUR_COURTS[t.recur] || t.recur}` : '');
-  const dueComplet = dateTexte + (t.recur ? ` · répétée ${RECUR_LABELS[t.recur] || t.recur}` : '');
+  const dueAffiche = dateTexte + (t.recur ? ` · ↻ ${texteRecur(t.recur, 'court')}` : '');
+  const dueComplet = dateTexte + (t.recur ? ` · répétée ${texteRecur(t.recur)}` : '');
   btn.innerHTML = `<input type="checkbox" class="agenda-item-check" aria-label="Terminer"${t.done ? ' checked' : ''}>
     <span class="agenda-item-icon">${icon}</span>
     <span class="agenda-item-body">
@@ -14353,7 +14373,6 @@ async function construireVisionneuseHTML(fichierChiffre) {
   const jsonIcons = JSON.stringify(iconesUtilisees);
   const jsonIconChoices = JSON.stringify(ICON_CHOICES);
   const jsonLabelColorHex = JSON.stringify(LABEL_COLOR_HEX);
-  const jsonRecurIcones = JSON.stringify(RECUR_ICONES);
   const jsonArchiveIconHtml = JSON.stringify(ARCHIVE_ICON_HTML);
 
   // Feuille de style RÉELLE du site (mêmes classes .note/.notes-grid/
@@ -14455,7 +14474,6 @@ const ICONS = ${jsonIcons};
 const ICON_CHOICES = ${jsonIconChoices};
 const LABEL_COLOR_HEX = ${jsonLabelColorHex};
 const ATTENUATION_LIBELLE = ${ATTENUATION_LIBELLE};
-const RECUR_ICONES = ${jsonRecurIcones};
 const ARCHIVE_ICON_HTML = ${jsonArchiveIconHtml};
 const NOTE_IMG_MARK = ${srcNoteImgMark};
 const NOTE_AUDIO_MARK = ${srcNoteAudioMark};

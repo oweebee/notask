@@ -14,7 +14,7 @@ from app import google_calendar as gcal
 from app.db import get_session
 from app.deps import get_current_user
 from app.models import (
-    RECUR_VALUES,
+    analyser_recur,
     ArchivedItemOut,
     TrashedItemOut,
     Label,
@@ -166,7 +166,7 @@ def _check_icon(icon: Optional[str]) -> None:
 
 
 def _check_recur(recur: Optional[str]) -> None:
-    if recur is not None and recur not in RECUR_VALUES:
+    if recur is not None and analyser_recur(recur) is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Récurrence inconnue : {recur}")
 
 
