@@ -5749,3 +5749,17 @@ html dialog:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):i
   pointer-events: none;
   background: var(--fond-gif) center / cover no-repeat;
 }
+/* 0.9309 : cartes de l'accueil — l'image occupe TOUTE LA LARGEUR (demande utilisateur),
+   jamais rognée sur les côtés. La hauteur suit la carte :
+   - feu, licorne : étirés ;
+   - jeux vidéo, confidentiel : nombre ENTIER de répétitions (« round »), donc jamais
+     d'objet coupé au bord d'une carte normale ;
+   - urgence : gyrophare centré, non déformé, bords haut/bas fondus dans le fond. */
+html .note.note:is(.c-fire, .c-licorne):not(dialog)::before { background-size: 100% 100%; }
+html .note.note:is(.c-jeuxvideo, .c-confidentiel):not(dialog)::before { background-position: top center; background-size: 100% auto; background-repeat: no-repeat round; }
+html .note.note.c-urgence:not(dialog)::before {
+  inset: 0 0 auto; top: 50%; transform: translateY(-50%);
+  aspect-ratio: 2 / 1; max-height: 100%; border-radius: 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+  mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+}
