@@ -17,7 +17,7 @@ HLJS = RACINE / "app" / "static" / "vendor" / "highlight.min.js"
 # Fonctions / constantes de départ ; les dépendances sont ajoutées toutes seules.
 NOMS_DEPART = ["renderFormatted", "richToText", "texteCodeSansBouton", "escapeHtml", "cssColorToHex",
                "protegerBlocsCode", "placerCurseurEnFin", "colorerBlocsCode", "verifierCode",
-               "verifierEtSurligner", "brancherVerifCodeEnDirect", "NOTE_IMG_MARK",
+               "verifierEtSurligner", "trierLignesParEcheance", "brancherVerifCodeEnDirect", "NOTE_IMG_MARK",
                # colorerBlocsCode avale ses erreurs (try/catch) : ses dépendances sont listées d'office.
                "LANGUES_CODE", "NOMS_LANGUES_CODE", "resembleCommande", "colorerNomsDeCommande",
                "equilibreCode", "textesDuCode", "rangeCode", "majSurlignagesCode", "SURLIGNAGES_CODE"]

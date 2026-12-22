@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9310';
+const APP_VERSION = '0.9311';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -6986,6 +6986,7 @@ async function creerNotaskDepuisComposeur() {
   // rapprochés créeraient deux notasks identiques.
   if (creationEnCours) return;
   const title = $('#nc-title').value.trim();
+  trierLignesParEcheance($('#nc-content'));
   const content = richToText($('#nc-content')).trim();
   // Cases à cocher posées dans le texte : c'est le SEUL endroit où elles
   // existent désormais (voir NOTE_LINE_MARK). Une notask sans aucune case
@@ -10472,6 +10473,41 @@ function insererLigneACocher(editableSel) {
   majLigneAttente(el, bloc);
 }
 
+/* 0.9311 (demande utilisateur) : à l'enregistrement, les lignes à cocher DATÉES
+   remontent en tête, de l'échéance la plus proche à la plus lointaine ; les
+   autres suivent, dans leur ordre d'origine. Une ligne cochée ou archivée
+   compte comme non datée : terminée, elle n'a pas à passer devant.
+
+   Tri par GROUPE de lignes qui se suivent : un texte, un titre ou une ligne
+   vide entre deux groupes les sépare et ne bouge pas. Les blocs du DOM sont
+   déplacés AVANT la relecture (richToText / lignesDepuisZone), les deux
+   restent donc d'accord sur l'ordre. */
+function trierLignesParEcheance(root) {
+  if (!root) return;
+  const estLigne = (n) => n.nodeType === 1 && n.matches('.note-ligne[data-ligne]');
+  const rang = (b) => {
+    const iso = b.dataset.due;
+    if (!iso || b.classList.contains('est-archivee') || b.querySelector('.note-ligne-case').checked) return Infinity;
+    // Journée complète = minuit UTC par convention : ramenée au début du jour LOCAL.
+    const t = b.dataset.allDay === '1' ? new Date(iso.slice(0, 10) + 'T00:00:00') : new Date(iso);
+    return Number.isNaN(t.getTime()) ? Infinity : t.getTime();
+  };
+  const vus = new Set();
+  root.querySelectorAll('.note-ligne[data-ligne]').forEach((premier) => {
+    if (vus.has(premier)) return;
+    const groupe = [];
+    for (let n = premier; n; n = n.nextSibling) {
+      if (estLigne(n)) { groupe.push(n); vus.add(n); }
+      else if (n.nodeType !== 3 || n.textContent.replace(/\u200b/g, '') !== '') break;
+    }
+    const trie = groupe.map((b, i) => [rang(b), i, b])
+      .sort((x, y) => (x[0] === y[0] ? x[1] - y[1] : x[0] - y[0])).map((x) => x[2]);
+    if (trie.every((b, i) => b === groupe[i])) return;
+    const reperes = groupe.map((b) => { const r = document.createComment(''); b.replaceWith(r); return r; });
+    reperes.forEach((r, i) => r.replaceWith(trie[i]));
+  });
+}
+
 /* Relit les lignes à cocher d'une zone de saisie, dans l'ordre du document,
    pour reconstituer les NoteItem à envoyer.
 
@@ -10927,6 +10963,7 @@ async function saveNoteSimpleDialog() {
   // commentaire sur pendingAttachmentUploads plus haut.
   await Promise.allSettled(pendingAttachmentUploads);
   pendingAttachmentUploads = [];
+  trierLignesParEcheance($('#dns-content'));
   const contenuClair = richToText($('#dns-content'));
   try {
     // Instantané seulement si quelque chose a réellement changé — l'icône

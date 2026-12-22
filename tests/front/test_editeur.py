@@ -107,3 +107,21 @@ def test_blocs_clavier_tactile(page, texte, aiguille, ou, saisie, ok):
     r = page.evaluate('richToText(document.getElementById("e"))')
     assert annule, "beforeinput non pris en charge"
     assert ok(r), r
+
+@pytest.mark.parametrize("lignes,attendu", [
+    # (id, échéance, journée complète, cochée) ; None = texte entre deux groupes.
+    ([(1, "", 0, 0), (2, "2027-02-01T09:00:00Z", 0, 0), (3, "2027-01-05T09:00:00Z", 0, 0), (4, "", 0, 0)], [3, 2, 1, 4]),
+    ([(1, "", 0, 0), (2, "", 0, 0)], [1, 2]),
+    # Cochée : compte comme non datée. Journée complète : avant l'heure du même jour.
+    ([(1, "2027-01-01T09:00:00Z", 0, 1), (2, "2027-01-05T12:00:00Z", 0, 0), (3, "2027-01-05T00:00:00Z", 1, 0)], [3, 2, 1]),
+    # Un texte sépare deux groupes : chacun est trié à sa place.
+    ([(1, "", 0, 0), (2, "2027-01-05T09:00:00Z", 0, 0), None, (3, "", 0, 0), (4, "2027-01-02T09:00:00Z", 0, 0)], [2, 1, None, 4, 3]),
+])
+def test_tri_lignes_par_echeance(page, lignes, attendu):
+    texte = "\n".join("milieu" if l is None else f"[ligne:{l[0]}]" for l in lignes)
+    r = page.evaluate('''([t,ls])=>{const e=document.getElementById("e");e.innerHTML=renderFormatted(t,false,true);
+      ls.filter(Boolean).forEach(([id,due,jour,coche])=>{const b=e.querySelector(`[data-ligne="${id}"]`);
+        b.dataset.due=due;b.dataset.allDay=jour?"1":"";b.querySelector(".note-ligne-case").checked=!!coche;b.querySelector(".note-ligne-txt").textContent="l"+id});
+      trierLignesParEcheance(e);return richToText(e)}''', [texte, lignes])
+    vus = [None if m == "milieu" else int(m[7:-1]) for m in re.findall(r"\[ligne:\d+\]|milieu", r)]
+    assert vus == attendu, r
