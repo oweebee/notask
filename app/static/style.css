@@ -5718,8 +5718,8 @@ dialog.c-white #dns-title::placeholder { text-shadow: none; }
 /* ======================================================================
    0.9308 : COULEURS ANIMÉES (fin de palette) — GIF FOURNIS par l'utilisateur,
    convertis en WebP animé qualité 80 (static/fonds/, ~7× plus légers), portés par la classe .c-<couleur> : cartes,
-   échéances, Calendritasks, corbeille, composeur, catégories, palette, et la
-   .dns-card de la notask ouverte. Le JS ne pose jamais de teinte inline pour elles
+   échéances, Calendritasks, corbeille, composeur, catégories, palette. Notask OUVERTE :
+   couleur unie (0.9310, plus bas). Le JS ne pose jamais de teinte inline pour elles
    (COULEURS_ANIMEES, app.js).
    AJOUTER UNE COULEUR : l'ajouter à toutes les listes ci-dessous + une ligne de variables ;
    app.js (COLORS, LABEL_COLOR_HEX, NOMS_COULEURS_ANIMEES) ; COLORS (routers/notes.py) ;
@@ -5733,14 +5733,13 @@ dialog.c-white #dns-title::placeholder { text-shadow: none; }
 
 /* position relative seulement si l'élément n'en a pas déjà une (:where = 0). */
 :where(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog) { position: relative; }
-:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog), dialog:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel) .dns-card {
+:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog) {
   isolation: isolate;
   background: var(--fond-base) !important;
 }
 /* Classe doublée : doit battre « html:not(.mode-gris) .agenda-item::before { background: none } ».
    border-radius: inherit : suit la forme exacte de l'élément (coins droits compris). */
-html :is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog)::before,
-html dialog:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel) .dns-card::before {
+html :is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -5749,17 +5748,27 @@ html dialog:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):i
   pointer-events: none;
   background: var(--fond-gif) center / cover no-repeat;
 }
-/* 0.9309 : cartes de l'accueil — l'image occupe TOUTE LA LARGEUR (demande utilisateur),
-   jamais rognée sur les côtés. La hauteur suit la carte :
-   - feu, licorne : étirés ;
-   - jeux vidéo, confidentiel : nombre ENTIER de répétitions (« round »), donc jamais
-     d'objet coupé au bord d'une carte normale ;
-   - urgence : gyrophare centré, non déformé, bords haut/bas fondus dans le fond. */
-html .note.note:is(.c-fire, .c-licorne):not(dialog)::before { background-size: 100% 100%; }
-html .note.note:is(.c-jeuxvideo, .c-confidentiel):not(dialog)::before { background-position: top center; background-size: 100% auto; background-repeat: no-repeat round; }
-html .note.note.c-urgence:not(dialog)::before {
-  inset: 0 0 auto; top: 50%; transform: translateY(-50%);
-  aspect-ratio: 2 / 1; max-height: 100%; border-radius: 0;
-  -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
-  mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+/* 0.9310 : cartes de l'accueil — image sur TOUTE LA LARGEUR, proportions d'origine (ni
+   rognée sur les côtés, ni étirée : demande utilisateur). Carte plus haute que
+   l'image (2:1) : bords haut/bas fondus dans le fond sombre (masque à la même taille
+   que l'image), puis répétition ; flammes posées en bas, gyrophare centré seul. */
+html .note.note:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog)::before {
+  --masque: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' width='200' height='100'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='0.05' stop-color='%23fff' stop-opacity='0.15'/%3E%3Cstop offset='0.17' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='0.83' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='0.95' stop-color='%23fff' stop-opacity='0.15'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Crect width='200' height='100' fill='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+  -webkit-mask: var(--masque) center / 100% auto repeat-y;
+  mask: var(--masque) center / 100% auto repeat-y;
 }
+html .note.note.c-urgence:not(dialog)::before { background-repeat: no-repeat; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+html .note.note.c-fire:not(dialog)::before {
+  --masque: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' width='200' height='100'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='0.35' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='1'/%3E%3C/linearGradient%3E%3Crect width='200' height='100' fill='url(%23g)'/%3E%3C/svg%3E");
+  background-position: bottom center; background-repeat: no-repeat;
+  -webkit-mask-position: bottom center; mask-position: bottom center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+/* Notask OUVERTE : pas d'animation, couleur unie (demande utilisateur). */
+dialog.c-fire         { --note-color: #6b1410; }  /* rouge sombre */
+dialog.c-licorne      { --note-color: #3a92cc; }  /* bleu ciel */
+dialog.c-urgence      { --note-color: #14296e; }  /* bleu foncé */
+dialog.c-jeuxvideo    { --note-color: #a5830c; }  /* jaune */
+dialog.c-confidentiel { --note-color: #4d5058; }  /* gris */
