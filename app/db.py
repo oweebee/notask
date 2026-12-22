@@ -92,6 +92,7 @@ def init_db() -> None:
     SQLModel.metadata.create_all(engine)
     _migrate_sqlite_schema()
     _dater_terminees_sans_date()
+    _retirer_couleur_braise()
 
 
 def _dater_terminees_sans_date() -> None:
@@ -113,3 +114,15 @@ def _dater_terminees_sans_date() -> None:
 def get_session():
     with Session(engine) as session:
         yield session
+
+
+def _retirer_couleur_braise() -> None:
+    """0.9307 : la couleur animée « braise » (0.9305-0.9306) a été retirée. Ce
+    qui la portait passe en rouge : sinon le serveur refuserait tout
+    enregistrement de ces notasks (« Couleur inconnue »). Idempotent."""
+    if not DATABASE_URL.startswith("sqlite"):
+        return
+    from sqlalchemy import text
+    with engine.begin() as cx:
+        for table in ("note", "noteversion", "label"):
+            cx.execute(text(f"UPDATE {table} SET color = 'red' WHERE color = 'braise'"))

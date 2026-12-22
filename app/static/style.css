@@ -5736,13 +5736,13 @@ dialog.c-white #dns-title::placeholder { text-shadow: none; }
    ====================================================================== */
 
 /* --- 1. Élément (position relative seulement s'il n'en a pas : :where = 0). */
-:where(.c-fire, .c-urgence, .c-licorne, .c-braise):not(dialog) { position: relative; }
+:where(.c-fire, .c-urgence, .c-licorne):not(dialog) { position: relative; }
 .c-fire:not(dialog), dialog.c-fire .dns-card, .c-urgence:not(dialog), dialog.c-urgence .dns-card, .c-licorne:not(dialog), dialog.c-licorne .dns-card {
   isolation: isolate;
   background: var(--fond-base) !important;
   --depoli-flou: 6px;   /* diffusion de la vitre embuée (référence utilisateur) */
 }
-.swatch:where(.c-fire, .c-urgence, .c-licorne, .c-braise) { --depoli-flou: 1px; }
+.swatch:where(.c-fire, .c-urgence, .c-licorne) { --depoli-flou: 1px; }
 
 /* --- 2. Fond animé : calque commun. Déborde de 8px puis recoupé à la forme
    exacte (clip-path) : ni liseré sombre du flou, ni bord du relief visible. */
@@ -5787,14 +5787,14 @@ html .c-fire.c-fire:not(dialog)::after, html dialog.c-fire.c-fire .dns-card::aft
   to   { background-position: 0 0,      0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
 }
 /* Rayon de découpe du fond, par type d'élément (doit suivre border-radius). */
-.cal-chip:where(.c-fire, .c-urgence, .c-licorne, .c-braise) { --rayon-fond: 6px; }
-.label-chip:where(.c-fire, .c-urgence, .c-licorne, .c-braise), .drawer-item:where(.c-fire, .c-urgence, .c-licorne, .c-braise) { --rayon-fond: var(--shape-xs, 8px); }
-.swatch:where(.c-fire, .c-urgence, .c-licorne, .c-braise) { --rayon-fond: 50%; }
-dialog:where(.c-fire, .c-urgence, .c-licorne, .c-braise) .dns-card { --rayon-fond: var(--shape-lg, 28px); }
+.cal-chip:where(.c-fire, .c-urgence, .c-licorne) { --rayon-fond: 6px; }
+.label-chip:where(.c-fire, .c-urgence, .c-licorne), .drawer-item:where(.c-fire, .c-urgence, .c-licorne) { --rayon-fond: var(--shape-xs, 8px); }
+.swatch:where(.c-fire, .c-urgence, .c-licorne) { --rayon-fond: 50%; }
+dialog:where(.c-fire, .c-urgence, .c-licorne) .dns-card { --rayon-fond: var(--shape-lg, 28px); }
 
 /* ---------- FEU, URGENCE, LICORNE (0.9303) : animations en GIF (static/fonds/) —
-   feu et urgence FOURNIES par l'utilisateur, utilisées telles quelles ; licorne
-   générée dans le même style (lumières arc-en-ciel derrière vitre embuée) :
+   toutes FOURNIES par l'utilisateur, utilisées telles quelles (0.9307 :
+   versions « verre dépoli sombre ») :
    ni filtre verre dépoli, ni surface ::after par-dessus. Image recadrée pour
    couvrir l'élément, centrée. ---------- */
 .c-fire:not(dialog), dialog.c-fire .dns-card { --note-color: #e0400c; --fond-base: #170302; }
@@ -5808,46 +5808,8 @@ html .c-fire.c-fire:not(dialog)::before, html dialog.c-fire.c-fire .dns-card::be
   background-position: center;
   animation: none;
 }
-html .c-fire.c-fire:not(dialog)::before, html dialog.c-fire.c-fire .dns-card::before { background-image: url(/static/fonds/feu.gif); }
-html .c-urgence.c-urgence:not(dialog)::before, html dialog.c-urgence.c-urgence .dns-card::before { background-image: url(/static/fonds/urgence.gif); }
-html .c-licorne.c-licorne:not(dialog)::before, html dialog.c-licorne.c-licorne .dns-card::before { background-image: url(/static/fonds/licorne.gif); }
+html .c-fire.c-fire:not(dialog)::before, html dialog.c-fire.c-fire .dns-card::before { background-image: url(/static/fonds/feu.gif?v=2); }
+html .c-urgence.c-urgence:not(dialog)::before, html dialog.c-urgence.c-urgence .dns-card::before { background-image: url(/static/fonds/urgence.gif?v=2); }
+html .c-licorne.c-licorne:not(dialog)::before, html dialog.c-licorne.c-licorne .dns-card::before { background-image: url(/static/fonds/licorne.gif?v=2); }
 html .c-fire.c-fire:not(dialog)::after, html dialog.c-fire.c-fire .dns-card::after, html .c-urgence.c-urgence:not(dialog)::after, html dialog.c-urgence.c-urgence .dns-card::after, html .c-licorne.c-licorne:not(dialog)::after, html dialog.c-licorne.c-licorne .dns-card::after { content: none; }
 
-
-/* ---------- BRAISE (0.9305) : bulles organiques rouge / rouge très sombre,
-   transitions lentes et floues (fond ::before, indépendant), DERRIÈRE une vitre
-   embuée fixe (::after = static/fonds/vitre.png : buée, traînées, gouttes —
-   même rendu que les GIF ; c'est la vitre qui fait l'effet, pas le fond). ---------- */
-.c-braise:not(dialog), dialog.c-braise .dns-card {
-  --note-color: #7a0c12; --fond-base: #140103;
-  isolation: isolate; background: var(--fond-base) !important;
-}
-html .c-braise.c-braise:not(dialog)::before, html dialog.c-braise.c-braise .dns-card::before {
-  content: ''; position: absolute; inset: -24px; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(circle closest-side, rgba(230,28,36,1), rgba(170,12,22,.6) 45%, rgba(90,4,10,0) 75%),
-    radial-gradient(circle closest-side, rgba(170,12,22,.9), rgba(110,6,14,.5) 45%, rgba(70,2,8,0) 75%),
-    radial-gradient(circle closest-side, rgba(40,1,4,.95), rgba(25,1,3,.6) 50%, rgba(20,0,2,0) 78%),
-    radial-gradient(circle closest-side, rgba(245,45,50,.85), rgba(140,10,16,.4) 45%, rgba(80,3,8,0) 75%),
-    radial-gradient(circle closest-side, rgba(30,0,3,.9), rgba(20,0,2,.5) 50%, rgba(10,0,1,0) 78%),
-    linear-gradient(160deg, #3a0307, #1a0103);
-  background-repeat: no-repeat;
-  filter: blur(14px);
-  clip-path: inset(24px round var(--rayon-fond, 12px));
-  animation: braise-bulles 16s ease-in-out infinite alternate;
-}
-@keyframes braise-bulles {
-  0%   { background-size: 70% 110%, 55% 90%, 60% 100%, 45% 75%, 50% 85%, 100% 100%; background-position: 10% 20%, 85% 80%, 50% 50%, 30% 90%, 90% 10%, 0 0; }
-  25%  { background-size: 80% 120%, 50% 80%, 70% 110%, 55% 90%, 45% 80%, 100% 100%; background-position: 30% 60%, 70% 30%, 20% 30%, 60% 70%, 75% 60%, 0 0; }
-  50%  { background-size: 60% 95%, 70% 110%, 55% 95%, 40% 70%, 60% 95%, 100% 100%; background-position: 70% 40%, 25% 70%, 80% 70%, 15% 20%, 40% 30%, 0 0; }
-  75%  { background-size: 75% 115%, 60% 95%, 65% 105%, 50% 85%, 55% 90%, 100% 100%; background-position: 85% 75%, 40% 20%, 35% 80%, 75% 35%, 10% 70%, 0 0; }
-  100% { background-size: 65% 100%, 65% 105%, 60% 100%, 48% 80%, 50% 85%, 100% 100%; background-position: 50% 30%, 60% 60%, 65% 20%, 40% 55%, 85% 85%, 0 0; }
-}
-html .c-braise.c-braise:not(dialog)::after, html dialog.c-braise.c-braise .dns-card::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-  background:
-    url(/static/fonds/vitre.png) center / 600px 400px repeat,
-    radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.5) 100%);
-  mix-blend-mode: normal; opacity: 1; animation: none;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
-}
