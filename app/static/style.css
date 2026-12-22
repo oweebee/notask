@@ -5716,100 +5716,36 @@ html:not(.mode-gris) .note.c-white .note-title-row > h3 { color: #fff; }
 dialog.c-white #dns-title { color: #fff; text-shadow: var(--contour-titre); }
 dialog.c-white #dns-title::placeholder { text-shadow: none; }
 /* ======================================================================
-   0.9300 : COULEURS ANIMÉES (fin de palette : feu, urgence, licorne)
-   Architecture en 3 étages, sur chaque élément portant .c-<couleur> (cartes,
-   échéances, Calendritasks, corbeille, composeur, pastille de palette) et sur
-   la .dns-card de la notask ouverte (dialog.c-<couleur>) :
-     1. l'élément : fond de base uni (--fond-base), isolé ;
-     2. ::before = LE FOND ANIMÉ du thème — seule partie propre à chaque
-        couleur, à retoucher seule ;
-     3. VERRE DÉPOLI commun, inspiré des matériaux verre « rugueux » des
-        moteurs 3D : micro-relief qui dévie la lumière (filtre SVG
-        #verre-depoli, index.html/quick.html) + diffusion (flou
-        --depoli-flou) sur le ::before ; puis ::after = voile laiteux
-        (diffusion de surface), effet Fresnel (bords plus clairs), reflet
-        spéculaire du haut, grain fin.
-   Le contenu reste net au-dessus (z-index -1 des deux calques). Le JS ne pose
-   aucune teinte inline pour ces couleurs (COULEURS_ANIMEES dans app.js).
-   PAS de coupure « réduire les animations » : l'animation EST la couleur
-   (NB : en bureau à distance/RDP, Windows coupe les animations).
+   0.9308 : COULEURS ANIMÉES (fin de palette) — GIF FOURNIS par l'utilisateur,
+   convertis en WebP animé qualité 80 (static/fonds/, ~7× plus légers), portés par la classe .c-<couleur> : cartes,
+   échéances, Calendritasks, corbeille, composeur, catégories, palette, et la
+   .dns-card de la notask ouverte. Le JS ne pose jamais de teinte inline pour elles
+   (COULEURS_ANIMEES, app.js).
+   AJOUTER UNE COULEUR : l'ajouter à toutes les listes ci-dessous + une ligne de variables ;
+   app.js (COLORS, LABEL_COLOR_HEX, NOMS_COULEURS_ANIMEES) ; COLORS (routers/notes.py) ;
+   COULEUR_GOOGLE_PAR_CATEGORIE (google_calendar.py). Remplacer une image : monter son ?v=.
    ====================================================================== */
+.c-fire      { --note-color: #e0400c; --fond-base: #170302; --fond-gif: url(/static/fonds/feu.webp?v=1); }
+.c-urgence   { --note-color: #d0101a; --fond-base: #120103; --fond-gif: url(/static/fonds/urgence.webp?v=1); }
+.c-licorne   { --note-color: #b86bd8; --fond-base: #0c0814; --fond-gif: url(/static/fonds/licorne.webp?v=1); }
+.c-jeuxvideo { --note-color: #4a35c8; --fond-base: #08060f; --fond-gif: url(/static/fonds/jeuxvideo.webp?v=1); }
+.c-confidentiel { --note-color: #2c3f63; --fond-base: #05060d; --fond-gif: url(/static/fonds/confidentiel.webp?v=1); }
 
-/* --- 1. Élément (position relative seulement s'il n'en a pas : :where = 0). */
-:where(.c-fire, .c-urgence, .c-licorne):not(dialog) { position: relative; }
-.c-fire:not(dialog), dialog.c-fire .dns-card, .c-urgence:not(dialog), dialog.c-urgence .dns-card, .c-licorne:not(dialog), dialog.c-licorne .dns-card {
+/* position relative seulement si l'élément n'en a pas déjà une (:where = 0). */
+:where(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog) { position: relative; }
+:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog), dialog:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel) .dns-card {
   isolation: isolate;
   background: var(--fond-base) !important;
-  --depoli-flou: 6px;   /* diffusion de la vitre embuée (référence utilisateur) */
 }
-.swatch:where(.c-fire, .c-urgence, .c-licorne) { --depoli-flou: 1px; }
-
-/* --- 2. Fond animé : calque commun. Déborde de 8px puis recoupé à la forme
-   exacte (clip-path) : ni liseré sombre du flou, ni bord du relief visible. */
-html .c-fire.c-fire:not(dialog)::before, html dialog.c-fire.c-fire .dns-card::before, html .c-urgence.c-urgence:not(dialog)::before, html dialog.c-urgence.c-urgence .dns-card::before, html .c-licorne.c-licorne:not(dialog)::before, html dialog.c-licorne.c-licorne .dns-card::before {
-  content: '';
-  position: absolute;
-  inset: -16px;
-  z-index: -1;
-  border-radius: 0;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  filter: url(#verre-depoli) blur(var(--depoli-flou)) saturate(1.45) contrast(1.2);
-  clip-path: inset(16px round var(--rayon-fond, 12px));
-}
-
-/* --- 3. Surface du verre (commune) — 0.9301, d'après la référence « sirène
-   rouge derrière une vitre mouillée » : buée inégale (marbrure), traînées
-   verticales, gouttes de condensation, gouttes qui COULENT (animées), grain,
-   bords assombris ; fondu en « overlay » (gris moyen = neutre). */
-html .c-fire.c-fire:not(dialog)::after, html dialog.c-fire.c-fire .dns-card::after, html .c-urgence.c-urgence:not(dialog)::after, html dialog.c-urgence.c-urgence .dns-card::after, html .c-licorne.c-licorne:not(dialog)::after, html dialog.c-licorne.c-licorne .dns-card::after {
+/* Classe doublée : doit battre « html:not(.mode-gris) .agenda-item::before { background: none } ».
+   border-radius: inherit : suit la forme exacte de l'élément (coins droits compris). */
+html :is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog)::before,
+html dialog:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel) .dns-card::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='520'%3E%3Cdefs%3E%3ClinearGradient id='t' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.35'/%3E%3C/linearGradient%3E%3CradialGradient id='h' cx='.4' cy='.6' r='.7'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.3'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='38.8' y='20' width='2.4' height='120' rx='1.2' fill='url(%23t)'/%3E%3Cellipse cx='40' cy='140' rx='3.4' ry='4.6' fill='url(%23h)'/%3E%3Crect x='148.8' y='160' width='2.4' height='170' rx='1.2' fill='url(%23t)'/%3E%3Cellipse cx='150' cy='330' rx='3.4' ry='4.6' fill='url(%23h)'/%3E%3Crect x='213.8' y='-30' width='2.4' height='90' rx='1.2' fill='url(%23t)'/%3E%3Cellipse cx='215' cy='60' rx='3.4' ry='4.6' fill='url(%23h)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cdefs%3E%3CradialGradient id='d' cx='.38' cy='.32' r='.7'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.35' stop-color='%23fff' stop-opacity='.25'/%3E%3Cstop offset='.8' stop-color='%23000' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='27' cy='88' rx='1.9' ry='2.0' fill='url(%23d)'/%3E%3Cellipse cx='89' cy='198' rx='1.4' ry='1.8' fill='url(%23d)'/%3E%3Cellipse cx='52' cy='118' rx='3.5' ry='3.8' fill='url(%23d)'/%3E%3Cellipse cx='27' cy='50' rx='1.7' ry='2.3' fill='url(%23d)'/%3E%3Cellipse cx='174' cy='173' rx='3.7' ry='3.9' fill='url(%23d)'/%3E%3Cellipse cx='137' cy='159' rx='2.1' ry='2.8' fill='url(%23d)'/%3E%3Cellipse cx='23' cy='132' rx='3.8' ry='4.7' fill='url(%23d)'/%3E%3Cellipse cx='42' cy='104' rx='2.7' ry='2.8' fill='url(%23d)'/%3E%3Cellipse cx='187' cy='120' rx='4.0' ry='4.4' fill='url(%23d)'/%3E%3Cellipse cx='125' cy='190' rx='3.9' ry='5.1' fill='url(%23d)'/%3E%3Cellipse cx='92' cy='131' rx='2.7' ry='3.1' fill='url(%23d)'/%3E%3Cellipse cx='69' cy='176' rx='1.7' ry='1.7' fill='url(%23d)'/%3E%3Cellipse cx='137' cy='64' rx='1.3' ry='1.6' fill='url(%23d)'/%3E%3Cellipse cx='77' cy='214' rx='2.6' ry='2.8' fill='url(%23d)'/%3E%3Cellipse cx='48' cy='138' rx='2.4' ry='2.7' fill='url(%23d)'/%3E%3Cellipse cx='162' cy='72' rx='2.3' ry='2.7' fill='url(%23d)'/%3E%3Cellipse cx='26' cy='18' rx='3.9' ry='4.2' fill='url(%23d)'/%3E%3Cellipse cx='134' cy='55' rx='3.5' ry='3.9' fill='url(%23d)'/%3E%3Cellipse cx='101' cy='14' rx='1.7' ry='2.2' fill='url(%23d)'/%3E%3Cellipse cx='205' cy='159' rx='3.9' ry='5.2' fill='url(%23d)'/%3E%3Cellipse cx='66' cy='208' rx='1.3' ry='1.6' fill='url(%23d)'/%3E%3Cellipse cx='203' cy='135' rx='2.4' ry='3.1' fill='url(%23d)'/%3E%3Cellipse cx='45' cy='98' rx='2.1' ry='2.2' fill='url(%23d)'/%3E%3Cellipse cx='207' cy='75' rx='2.3' ry='2.4' fill='url(%23d)'/%3E%3Cellipse cx='41' cy='170' rx='1.3' ry='1.5' fill='url(%23d)'/%3E%3Cellipse cx='25' cy='211' rx='2.1' ry='2.4' fill='url(%23d)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.16 0.004' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 50% 45%, rgba(128,128,128,0) 35%, rgba(0,0,0,.75) 100%),
-    radial-gradient(ellipse 120% 80% at 30% -10%, rgba(255,255,255,.35), rgba(255,255,255,0) 55%);
-  background-size: 260px 520px, 220px 220px, 320px 320px, 300px 300px, 180px 180px, 100% 100%, 100% 100%;
-  mix-blend-mode: overlay;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.22);
-  animation: vitre-coule 7s linear infinite;
+  background: var(--fond-gif) center / cover no-repeat;
 }
-@keyframes vitre-coule {
-  from { background-position: 0 -520px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
-  to   { background-position: 0 0,      0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
-}
-/* Rayon de découpe du fond, par type d'élément (doit suivre border-radius). */
-.cal-chip:where(.c-fire, .c-urgence, .c-licorne) { --rayon-fond: 6px; }
-.label-chip:where(.c-fire, .c-urgence, .c-licorne), .drawer-item:where(.c-fire, .c-urgence, .c-licorne) { --rayon-fond: var(--shape-xs, 8px); }
-.swatch:where(.c-fire, .c-urgence, .c-licorne) { --rayon-fond: 50%; }
-dialog:where(.c-fire, .c-urgence, .c-licorne) .dns-card { --rayon-fond: var(--shape-lg, 28px); }
-
-/* ---------- FEU, URGENCE, LICORNE (0.9303) : animations en GIF (static/fonds/) —
-   toutes FOURNIES par l'utilisateur, utilisées telles quelles (0.9307 :
-   versions « verre dépoli sombre ») :
-   ni filtre verre dépoli, ni surface ::after par-dessus. Image recadrée pour
-   couvrir l'élément, centrée. ---------- */
-.c-fire:not(dialog), dialog.c-fire .dns-card { --note-color: #e0400c; --fond-base: #170302; }
-.c-urgence:not(dialog), dialog.c-urgence .dns-card { --note-color: #d0101a; --fond-base: #120103; }
-.c-licorne:not(dialog), dialog.c-licorne .dns-card { --note-color: #b86bd8; --fond-base: #0c0814; }
-html .c-fire.c-fire:not(dialog)::before, html dialog.c-fire.c-fire .dns-card::before, html .c-urgence.c-urgence:not(dialog)::before, html dialog.c-urgence.c-urgence .dns-card::before, html .c-licorne.c-licorne:not(dialog)::before, html dialog.c-licorne.c-licorne .dns-card::before {
-  inset: 0;
-  filter: none;
-  clip-path: inset(0 round var(--rayon-fond, 12px));
-  background-size: cover;
-  background-position: center;
-  animation: none;
-}
-html .c-fire.c-fire:not(dialog)::before, html dialog.c-fire.c-fire .dns-card::before { background-image: url(/static/fonds/feu.gif?v=2); }
-html .c-urgence.c-urgence:not(dialog)::before, html dialog.c-urgence.c-urgence .dns-card::before { background-image: url(/static/fonds/urgence.gif?v=2); }
-html .c-licorne.c-licorne:not(dialog)::before, html dialog.c-licorne.c-licorne .dns-card::before { background-image: url(/static/fonds/licorne.gif?v=2); }
-html .c-fire.c-fire:not(dialog)::after, html dialog.c-fire.c-fire .dns-card::after, html .c-urgence.c-urgence:not(dialog)::after, html dialog.c-urgence.c-urgence .dns-card::after, html .c-licorne.c-licorne:not(dialog)::after, html dialog.c-licorne.c-licorne .dns-card::after { content: none; }
-

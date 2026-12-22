@@ -1,3 +1,4 @@
+import mimetypes
 import logging
 import traceback
 from contextlib import asynccontextmanager
@@ -25,6 +26,10 @@ async def lifespan(app: FastAPI):
     init_db()
     yield
 
+
+# Absent de la table standard de Python 3.12 : les fonds animés (static/fonds/*.webp)
+# partiraient en text/plain.
+mimetypes.add_type("image/webp", ".webp")
 
 app = FastAPI(
     title="notask",

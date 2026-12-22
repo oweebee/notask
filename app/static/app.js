@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9307';
+const APP_VERSION = '0.9308';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -268,7 +268,7 @@ const COLORS = [
   'green', 'emerald', 'teal', 'cyan', 'blue', 'indigo', 'violet',
   'purple', 'magenta', 'pink', 'rose', 'brown', 'slate', 'grey',
   'navy', 'olive', 'white',
-  'fire', 'urgence', 'licorne', // 0.9296/0.9298 : fonds animés « feu » et gyrophare, en fin de palette (demande utilisateur)
+  'fire', 'urgence', 'licorne', 'jeuxvideo', 'confidentiel', // fonds ANIMÉS, en fin de palette (voir COULEURS_ANIMEES)
 ];
 
 // Mêmes teintes que les classes .c-* de style.css, dupliquées ici pour
@@ -283,6 +283,8 @@ const LABEL_COLOR_HEX = {
   navy: '#3465a5', olive: '#5d6b2f', white: '#ffffff',
   urgence: '#c0161a',
   licorne: '#b86bd8',
+  jeuxvideo: '#4a35c8',
+  confidentiel: '#2c3f63',
   fire: '#b8401a', // teintes fixes de repli (pastilles de catégorie) ; le fond animé est en CSS
 };
 
@@ -746,7 +748,8 @@ function texteRecur(recur, forme = 'long') {
 /* 0.9298 : couleurs ANIMÉES — fond porté par la classe .c-<couleur> (style.css),
    jamais par une teinte inline (qui masquerait l'animation). Les pastilles de
    catégorie gardent leur teinte fixe de LABEL_COLOR_HEX. */
-const COULEURS_ANIMEES = new Set(['fire', 'urgence', 'licorne']);
+const NOMS_COULEURS_ANIMEES = { fire: 'Feu', urgence: 'Urgence', licorne: 'Licorne', jeuxvideo: 'Jeux vidéo', confidentiel: 'Confidentiel' };
+const COULEURS_ANIMEES = new Set(Object.keys(NOMS_COULEURS_ANIMEES));
 const hexNotask = (c) => (COULEURS_ANIMEES.has(c) ? null : LABEL_COLOR_HEX[c] || null);
 
 const $ = (sel) => document.querySelector(sel);
@@ -2791,7 +2794,7 @@ function construirePalette(box, actif, onPick) {
     const s = document.createElement('button');
     s.type = 'button';
     s.className = 'swatch c-' + c + (c === actif ? ' active' : '');
-    s.title = c;
+    s.title = NOMS_COULEURS_ANIMEES[c] || c;
     s.addEventListener('mousedown', (e) => e.preventDefault());
     s.onclick = (e) => {
       e.stopPropagation();
@@ -6265,9 +6268,7 @@ function appliquerCouleurComposeur() {
   for (const bloc of $$('.nc-card, .nc-toolbar-block')) {
     // 0.9296 : « feu » = fond ANIMÉ porté par la classe .c-fire, pas une teinte inline.
     const anime = COULEURS_ANIMEES.has(eff);
-    bloc.classList.toggle('c-fire', eff === 'fire');
-    bloc.classList.toggle('c-urgence', eff === 'urgence');
-    bloc.classList.toggle('c-licorne', eff === 'licorne');
+    for (const c of COULEURS_ANIMEES) bloc.classList.toggle('c-' + c, eff === c);
     bloc.style.background = anime ? '' : teinte;
     // Texte noir sur composeur blanc OU sur le jaune cuillère littéral par
     // défaut (composerColor==='default' ET composeur replié : aucun style

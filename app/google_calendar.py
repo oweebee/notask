@@ -331,7 +331,7 @@ COULEUR_GOOGLE_PAR_CATEGORIE = {
     "lime": "2", "green": "10", "emerald": "10", "teal": "7", "cyan": "7",
     "blue": "9", "indigo": "9", "violet": "1", "purple": "3", "magenta": "3",
     "pink": "4", "rose": "4", "brown": "6", "slate": "8", "grey": "8",
-    "navy": "9", "olive": "2", "fire": "6", "urgence": "11", "licorne": "3",
+    "navy": "9", "olive": "2", "fire": "6", "urgence": "11", "licorne": "3", "jeuxvideo": "9", "confidentiel": "8",
 }
 
 
