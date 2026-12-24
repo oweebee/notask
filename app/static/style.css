@@ -5717,7 +5717,8 @@ dialog.c-white #dns-title { color: #fff; text-shadow: var(--contour-titre); }
 dialog.c-white #dns-title::placeholder { text-shadow: none; }
 /* ======================================================================
    0.9308 : COULEURS ANIMÉES (fin de palette) — GIF FOURNIS par l'utilisateur,
-   convertis en WebP animé qualité 80 (static/fonds/, ~7× plus légers), portés par la classe .c-<couleur> : cartes,
+   convertis en WebP ou AVIF animé (static/fonds/ ; un MP4 ne peut pas servir de fond CSS
+   hors Safari ; AVIF = AV1, 3× plus léger que le MP4), portés par la classe .c-<couleur> : cartes,
    échéances, Calendritasks, corbeille, composeur, catégories, palette. Notask OUVERTE :
    couleur unie (0.9310, plus bas). Le JS ne pose jamais de teinte inline pour elles
    (COULEURS_ANIMEES, app.js).
@@ -5725,21 +5726,22 @@ dialog.c-white #dns-title::placeholder { text-shadow: none; }
    app.js (COLORS, LABEL_COLOR_HEX, NOMS_COULEURS_ANIMEES) ; COLORS (routers/notes.py) ;
    COULEUR_GOOGLE_PAR_CATEGORIE (google_calendar.py). Remplacer une image : monter son ?v=.
    ====================================================================== */
-.c-fire      { --note-color: #e0400c; --fond-base: #170302; --fond-gif: url(/static/fonds/feu.webp?v=1); }
+.c-fire      { --note-color: #e0400c; --fond-base: #170302; --fond-gif: url(/static/fonds/feu.avif?v=1); }
 .c-urgence   { --note-color: #d0101a; --fond-base: #120103; --fond-gif: url(/static/fonds/urgence.webp?v=1); }
-.c-licorne   { --note-color: #b86bd8; --fond-base: #0c0814; --fond-gif: url(/static/fonds/licorne.webp?v=1); }
-.c-jeuxvideo { --note-color: #4a35c8; --fond-base: #08060f; --fond-gif: url(/static/fonds/jeuxvideo.webp?v=1); }
-.c-confidentiel { --note-color: #2c3f63; --fond-base: #05060d; --fond-gif: url(/static/fonds/confidentiel.webp?v=1); }
+.c-licorne   { --note-color: #b86bd8; --fond-base: #0c0814; --fond-gif: url(/static/fonds/licorne.avif?v=1); }
+.c-jeuxvideo { --note-color: #4a35c8; --fond-base: #08060f; --fond-gif: url(/static/fonds/jeuxvideo.avif?v=1); }
+.c-confidentiel { --note-color: #2c3f63; --fond-base: #05060d; --fond-gif: url(/static/fonds/confidentiel.avif?v=1); }
+.c-taches    { --note-color: #6b1a52; --fond-base: #05060d; --fond-gif: url(/static/fonds/taches.avif?v=1); }
 
 /* position relative seulement si l'élément n'en a pas déjà une (:where = 0). */
-:where(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog) { position: relative; }
-:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog) {
+:where(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel, .c-taches):not(dialog) { position: relative; }
+:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel, .c-taches):not(dialog) {
   isolation: isolate;
   background: var(--fond-base) !important;
 }
 /* Classe doublée : doit battre « html:not(.mode-gris) .agenda-item::before { background: none } ».
    border-radius: inherit : suit la forme exacte de l'élément (coins droits compris). */
-html :is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog)::before {
+html :is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel, .c-taches):is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel, .c-taches):not(dialog)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -5751,8 +5753,8 @@ html :is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):is(.c-f
 /* 0.9310 : cartes de l'accueil — image sur TOUTE LA LARGEUR, proportions d'origine (ni
    rognée sur les côtés, ni étirée : demande utilisateur). Carte plus haute que
    l'image (2:1) : bords haut/bas fondus dans le fond sombre (masque à la même taille
-   que l'image), puis répétition ; flammes posées en bas, gyrophare centré seul. */
-html .note.note:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel):not(dialog)::before {
+   que l'image), puis répétition ; gyrophare centré seul. */
+html .note.note:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel, .c-taches):not(dialog)::before {
   --masque: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' width='200' height='100'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='0.05' stop-color='%23fff' stop-opacity='0.15'/%3E%3Cstop offset='0.17' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='0.83' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='0.95' stop-color='%23fff' stop-opacity='0.15'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Crect width='200' height='100' fill='url(%23g)'/%3E%3C/svg%3E");
   background-size: 100% auto;
   background-repeat: repeat-y;
@@ -5760,11 +5762,12 @@ html .note.note:is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentie
   mask: var(--masque) center / 100% auto repeat-y;
 }
 html .note.note.c-urgence:not(dialog)::before { background-repeat: no-repeat; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-html .note.note.c-fire:not(dialog)::before {
-  --masque: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' width='200' height='100'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='0.35' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='1'/%3E%3C/linearGradient%3E%3Crect width='200' height='100' fill='url(%23g)'/%3E%3C/svg%3E");
-  background-position: bottom center; background-repeat: no-repeat;
-  -webkit-mask-position: bottom center; mask-position: bottom center;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+/* Images HAUTES (500×1500, 0.9312) : toute la largeur, calées en haut, le bas dépasse et
+   est coupé si la carte est trop courte (demande utilisateur : « c'est la largeur qui
+   prime »). Couvrent n'importe quelle carte courante : ni fondu, ni répétition visible. */
+html .note.note:is(.c-fire, .c-licorne, .c-jeuxvideo, .c-confidentiel, .c-taches):not(dialog)::before {
+  background-position: top center;
+  -webkit-mask: none; mask: none;
 }
 /* Notask OUVERTE : pas d'animation, couleur unie (demande utilisateur). */
 dialog.c-fire         { --note-color: #6b1410; }  /* rouge sombre */
@@ -5772,3 +5775,4 @@ dialog.c-licorne      { --note-color: #3a92cc; }  /* bleu ciel */
 dialog.c-urgence      { --note-color: #14296e; }  /* bleu foncé */
 dialog.c-jeuxvideo    { --note-color: #a5830c; }  /* jaune */
 dialog.c-confidentiel { --note-color: #4d5058; }  /* gris */
+dialog.c-taches       { --note-color: #6b1a52; }  /* pourpre */

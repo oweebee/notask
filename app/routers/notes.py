@@ -55,6 +55,7 @@ COLORS = {
     "licorne",  # 0.9298 : fond animé arc-en-ciel (voir .c-licorne)
     "jeuxvideo",  # 0.9308 : fond animé « Jeux vidéo »
     "confidentiel",  # 0.9308 : fond animé « Confidentiel »
+    "taches",  # 0.9312 : fond animé « Tâches »
 }
 
 # Jeu fixe d'icônes proposées à gauche du titre, à la création comme à

@@ -27,9 +27,10 @@ async def lifespan(app: FastAPI):
     yield
 
 
-# Absent de la table standard de Python 3.12 : les fonds animés (static/fonds/*.webp)
+# Absent de la table standard de Python 3.12 : les fonds animés (static/fonds/*.webp, *.avif)
 # partiraient en text/plain.
 mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/avif", ".avif")
 
 app = FastAPI(
     title="notask",

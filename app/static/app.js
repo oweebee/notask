@@ -11,7 +11,7 @@
    accident. Doit rester synchronisé avec le fichier VERSION à la racine
    (source de vérité côté dépôt) et avec la version de l'API dans
    app/main.py. */
-const APP_VERSION = '0.9311';
+const APP_VERSION = '0.9312';
 
 const BUILD_VERSION = APP_VERSION;
 console.log('%c[notask] build ' + BUILD_VERSION, 'background:#6750a4;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;');
@@ -268,7 +268,7 @@ const COLORS = [
   'green', 'emerald', 'teal', 'cyan', 'blue', 'indigo', 'violet',
   'purple', 'magenta', 'pink', 'rose', 'brown', 'slate', 'grey',
   'navy', 'olive', 'white',
-  'fire', 'urgence', 'licorne', 'jeuxvideo', 'confidentiel', // fonds ANIMÉS, en fin de palette (voir COULEURS_ANIMEES)
+  'fire', 'urgence', 'licorne', 'jeuxvideo', 'confidentiel', 'taches', // fonds ANIMÉS, en fin de palette (voir COULEURS_ANIMEES)
 ];
 
 // Mêmes teintes que les classes .c-* de style.css, dupliquées ici pour
@@ -285,6 +285,7 @@ const LABEL_COLOR_HEX = {
   licorne: '#b86bd8',
   jeuxvideo: '#4a35c8',
   confidentiel: '#2c3f63',
+  taches: '#6b1a52',
   fire: '#b8401a', // teintes fixes de repli (pastilles de catégorie) ; le fond animé est en CSS
 };
 
@@ -748,7 +749,7 @@ function texteRecur(recur, forme = 'long') {
 /* 0.9298 : couleurs ANIMÉES — fond porté par la classe .c-<couleur> (style.css),
    jamais par une teinte inline (qui masquerait l'animation). Les pastilles de
    catégorie gardent leur teinte fixe de LABEL_COLOR_HEX. */
-const NOMS_COULEURS_ANIMEES = { fire: 'Feu', urgence: 'Urgence', licorne: 'Licorne', jeuxvideo: 'Jeux vidéo', confidentiel: 'Confidentiel' };
+const NOMS_COULEURS_ANIMEES = { fire: 'Feu', urgence: 'Urgence', licorne: 'Licorne', jeuxvideo: 'Jeux vidéo', confidentiel: 'Confidentiel', taches: 'Tâches' };
 const COULEURS_ANIMEES = new Set(Object.keys(NOMS_COULEURS_ANIMEES));
 const hexNotask = (c) => (COULEURS_ANIMEES.has(c) ? null : LABEL_COLOR_HEX[c] || null);
 
