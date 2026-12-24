@@ -5750,6 +5750,8 @@ html :is(.c-fire, .c-urgence, .c-licorne, .c-jeuxvideo, .c-confidentiel, .c-tach
   pointer-events: none;
   background: var(--fond-gif) center / cover no-repeat;
 }
+/* 0.9313 : échéance EN RETARD — le rouge prime sur le fond animé (demande utilisateur). */
+html .agenda-item.late.late::before { background: none; }
 /* 0.9310 : cartes de l'accueil — image sur TOUTE LA LARGEUR, proportions d'origine (ni
    rognée sur les côtés, ni étirée : demande utilisateur). Carte plus haute que
    l'image (2:1) : bords haut/bas fondus dans le fond sombre (masque à la même taille
